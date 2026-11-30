@@ -1,7 +1,7 @@
 import Metal
 import MetalKit
 import simd
-import AbysswardCore
+import GalaxianCore
 
 /// One sprite quad. `color` is premultiplied; alpha 0 gives additive blending.
 struct SpriteInstance {
@@ -113,7 +113,7 @@ final class Renderer {
         do {
             try buildPipelines()
         } catch {
-            NSLog("Abyssward: shader build failed: \(error)")
+            NSLog("Galaxian: shader build failed: \(error)")
             return nil
         }
         atlasTexture = makeAtlasTexture()

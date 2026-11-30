@@ -1,7 +1,7 @@
 import AppKit
 import CoreHaptics
 import GameController
-import AbysswardCore
+import GalaxianCore
 import simd
 
 enum InputDevice {

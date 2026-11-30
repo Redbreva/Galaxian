@@ -1,11 +1,11 @@
 import XCTest
-@testable import AbysswardCore
+@testable import GalaxianCore
 
-final class AbysswardTests: XCTestCase {
+final class GalaxianTests: XCTestCase {
 
     private func makeTempStore() -> (HighScoreStore, URL) {
         let dir = FileManager.default.temporaryDirectory
-            .appendingPathComponent("AbysswardTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("GalaxianTests-\(UUID().uuidString)", isDirectory: true)
         return (HighScoreStore(fileURL: dir.appendingPathComponent("highscores.json")), dir)
     }
 

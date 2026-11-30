@@ -1,10 +1,10 @@
 import AppKit
 import ImageIO
 import Metal
-import AbysswardCore
+import GalaxianCore
 import UniformTypeIdentifiers
 
-/// Renders staged scenes to PNG files without opening a window (`AbysswardApp --snapshot <dir>`).
+/// Renders staged scenes to PNG files without opening a window (`GalaxianApp --snapshot <dir>`).
 enum Snapshot {
     static func run(outputDirectory: String) {
         guard let device = MTLCreateSystemDefaultDevice(), let renderer = Renderer(device: device) else {

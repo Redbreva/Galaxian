@@ -1,6 +1,6 @@
 import AppKit
 import simd
-import AbysswardCore
+import GalaxianCore
 
 protocol GameSceneHost: AnyObject {
     func toggleFullscreen()

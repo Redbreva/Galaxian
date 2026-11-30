@@ -1,4 +1,4 @@
-# ABYSSWARD
+# GALAXIAN
 
 Based on the BBC Model B space blaster game called Galaxians, but re-imagined as a deep-sea formation shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters
 of the early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural abyss
@@ -38,7 +38,7 @@ They peel away one by one, and in escorted packs, to dive at you. Every school y
 - **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays
   sonar pulses, muffled bubbling bursts, hull-breach implosions, sonar pings at each new depth, an original
   title theme and jingles.
-- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Abyssward/highscores.json`.
+- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Galaxian/highscores.json`.
 
 ## Controls
 
@@ -50,13 +50,22 @@ They peel away one by one, and in escorted packs, to dive at you. Every school y
 
 One harpoon pulse can be in the water at a time. Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
+## Installing a release
+
+1. Download `Galaxian-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Galaxian** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
+
 ## Building and running
 
 Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Abyssward.app
+open Galaxian.app
 ```
 
 Run the tests (school make-up, school vs diving scores, matriarch squadron bonuses and the stunned school,
@@ -70,27 +79,27 @@ swift test
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/AbysswardApp --snapshot snapshots
+.build/release/GalaxianApp --snapshot snapshots
 ```
 
 Make release packages (DMG, zip, checksums in `dist/`):
 
 ```zsh
-./package_release.sh 2.0
+./package_release.sh 1.1
 ```
 
 ## Layout
 
 | Path | What |
 |---|---|
-| `Sources/AbysswardCore/GameEngine.swift` | The school, sway, dives and squadrons, shots, scoring, stages |
-| `Sources/AbysswardApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the abyss shader |
-| `Sources/AbysswardApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
-| `Sources/AbysswardApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles, depth palettes |
-| `Sources/AbysswardApp/Audio.swift` | Chip synthesiser and music |
-| `Sources/AbysswardApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+| `Sources/GalaxianCore/GameEngine.swift` | The school, sway, dives and squadrons, shots, scoring, stages |
+| `Sources/GalaxianApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the abyss shader |
+| `Sources/GalaxianApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
+| `Sources/GalaxianApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles, depth palettes |
+| `Sources/GalaxianApp/Audio.swift` | Chip synthesiser and music |
+| `Sources/GalaxianApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
 
 ## History
 
-v1.0 of this repository was a recreation of an arcade game. v2.0 reworks it into ABYSSWARD. The formation
-engine is kept, but the name, setting, creatures, art, school make-up, scoring, sound and music are all new.
+v1.0 of this repository was the initial edition. v1.1 reworks the deep-sea art, Metal lighting,
+creatures, scoring, sound and music while keeping the formation engine.

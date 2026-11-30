@@ -1,5 +1,5 @@
 #!/bin/zsh
-# Builds Abyssward.app (release) next to this script.
+# Builds Galaxian.app (release) next to this script.
 set -euo pipefail
 
 cd "$(dirname "$0")"
@@ -8,23 +8,23 @@ BUILD_FLAGS=(${=SWIFT_BUILD_FLAGS:-})
 swift build -c release "${BUILD_FLAGS[@]}"
 
 BIN_DIR="$(swift build -c release --show-bin-path "${BUILD_FLAGS[@]}")"
-BIN_PATH="$BIN_DIR/AbysswardApp"
+BIN_PATH="$BIN_DIR/GalaxianApp"
 
 if [[ ! -x "$BIN_PATH" ]]; then
     echo "Release binary not found at $BIN_PATH" >&2
     exit 1
 fi
 
-APP_NAME="Abyssward.app"
-VERSION="2.0.0"
+APP_NAME="Galaxian.app"
+VERSION="1.1.0"
 BUILD_NUM="2"
 
 WORK="$(mktemp -d)"
 APP="$WORK/$APP_NAME"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 
-cp "$BIN_PATH" "$APP/Contents/MacOS/AbysswardApp"
-chmod +x "$APP/Contents/MacOS/AbysswardApp"
+cp "$BIN_PATH" "$APP/Contents/MacOS/GalaxianApp"
+chmod +x "$APP/Contents/MacOS/GalaxianApp"
 
 mkdir -p assets
 if [[ ! -f "assets/AppIcon.png" ]]; then
@@ -49,15 +49,15 @@ cat > "$APP/Contents/Info.plist" <<PLIST
 <plist version="1.0">
 <dict>
     <key>CFBundleExecutable</key>
-    <string>AbysswardApp</string>
+    <string>GalaxianApp</string>
     <key>CFBundleIconFile</key>
     <string>AppIcon</string>
     <key>CFBundleIdentifier</key>
-    <string>uk.co.redbreva.abyssward</string>
+    <string>uk.co.redbreva.galaxian</string>
     <key>CFBundleDisplayName</key>
-    <string>Abyssward</string>
+    <string>Galaxian</string>
     <key>CFBundleName</key>
-    <string>Abyssward</string>
+    <string>Galaxian</string>
     <key>CFBundlePackageType</key>
     <string>APPL</string>
     <key>CFBundleShortVersionString</key>

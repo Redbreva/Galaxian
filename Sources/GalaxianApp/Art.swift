@@ -2,7 +2,7 @@ import AppKit
 import CoreGraphics
 import CoreText
 
-/// Original sprite art for ABYSSWARD, drawn procedurally so it stays crisp at any resolution.
+/// Original sprite art for GALAXIAN, drawn procedurally so it stays crisp at any resolution.
 /// Every design is drawn in its own design space (y up) and scaled into the atlas cell.
 enum Art {
     typealias Add = (_ name: String, _ w: Int, _ h: Int, _ design: CGSize?, _ draw: @escaping (CGContext) -> Void) -> Void
@@ -504,17 +504,19 @@ enum Art {
 
     static func drawLogo(_ ctx: CGContext) {
         let font = CTFontCreateWithName("AvenirNextCondensed-Heavy" as CFString, 210, nil)
-        let attr = NSAttributedString(string: "ABYSSWARD", attributes: [
+        let attr = NSAttributedString(string: "GALAXIAN", attributes: [
             NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTKernAttributeName as String): 14
+            NSAttributedString.Key(kCTKernAttributeName as String): 18
         ])
         let line = CTLineCreateWithAttributedString(attr)
         let w = CTLineGetTypographicBounds(line, nil, nil, nil)
-        let origin = CGPoint(x: (1200 - CGFloat(w)) / 2 + 7, y: 66)
+        let origin = CGPoint(x: (1200 - CGFloat(w)) / 2 + 9, y: 66)
         // Rising bubbles behind the letters
         var r = SplitMix(seed: 4)
+        let bubbleLeft = max(40, origin.x - 20)
+        let bubbleSpan = min(1120 - bubbleLeft, CGFloat(w) + 40)
         for _ in 0..<26 {
-            let x = 80 + CGFloat(r.unit()) * 1040, y = 20 + CGFloat(r.unit()) * 220, rad = 3 + CGFloat(r.unit()) * 9
+            let x = bubbleLeft + CGFloat(r.unit()) * bubbleSpan, y = 20 + CGFloat(r.unit()) * 220, rad = 3 + CGFloat(r.unit()) * 9
             stroke(ctx, circle(x, y, rad), rgb(0.6, 0.9, 1, 0.35), 1.5)
         }
         ctx.saveGState()

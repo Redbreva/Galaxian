@@ -98,7 +98,7 @@ final class AudioEngine {
             try engine.start()
             running = true
         } catch {
-            NSLog("Abyssward: audio unavailable: \(error)")
+            NSLog("Galaxian: audio unavailable: \(error)")
         }
     }
 
@@ -488,7 +488,7 @@ struct Song {
         return (octave + 1) * 12 + semis
     }
 
-    // An original theme for ABYSSWARD: a slow, swelling F-minor tide over a rolling ostinato.
+    // An original theme for GALAXIAN: a slow, swelling F-minor tide over a rolling ostinato.
     static let title: Song = {
         let lead = """
         F5 - - - Ab5 - G5 - F5 - - - C5 - - - | Db5 - - - F5 - Eb5 - Db5 - - - C5 - - - |

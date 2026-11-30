@@ -1,6 +1,6 @@
 import Foundation
 import simd
-import AbysswardCore
+import GalaxianCore
 
 struct Particle {
     var p: SIMD2<Float>
