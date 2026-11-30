@@ -8,14 +8,14 @@ public enum Playfield {
     public static let playerMinX: Double = 28.0
     public static let playerMaxX: Double = 644.0
 
-    // 46-alien convoy formation layout (10 columns x 6 rows)
+    // 38-creature school: 10 columns x 5 rows
     public static let formationOriginY: Double = 112.0
     public static let colSpacing: Double = 46.0
     public static let rowSpacing: Double = 38.0
     public static let cols = 10
-    public static let rows = 6
+    public static let rows = 5
 
-    public static let bonusLifeScore = 7_000
+    public static let bonusLifeScore = 8_000
     public static let maxReserveShips = 5
 }
 
@@ -101,52 +101,27 @@ public struct ColorRGBA: Equatable, Sendable {
     public static let white = ColorRGBA(r: 1, g: 1, b: 1, a: 1)
 }
 
-public enum DisplayMode: Int, CaseIterable, Codable, Sendable {
-    case phosphorHD = 0
-    case arcadeCRT = 1
-    case pureCrisp = 2
-
-    public var title: String {
-        switch self {
-        case .phosphorHD: return "Phosphor HD"
-        case .arcadeCRT: return "Arcade CRT"
-        case .pureCrisp: return "Pure Crisp"
-        }
-    }
-
-    public func next() -> DisplayMode {
-        let all = DisplayMode.allCases
-        return all[(rawValue + 1) % all.count]
-    }
-}
-
-public enum InputGlyphStyle: Int, Equatable, Sendable {
-    case keyboardMouse = 0
-    case playStation = 1
-    case xbox = 2
-}
-
-public enum AlienRank: Int, CaseIterable, Sendable {
-    case flagship = 0
-    case redEscort = 1
-    case purpleEmissary = 2
-    case blueDrone = 3
+public enum CreatureRank: Int, CaseIterable, Sendable {
+    case matriarch = 0
+    case barbjaw = 1
+    case siphon = 2
+    case glassfin = 3
 
     public var formationPoints: Int {
         switch self {
-        case .flagship: return 60
-        case .redEscort: return 50
-        case .purpleEmissary: return 40
-        case .blueDrone: return 30
+        case .matriarch: return 70
+        case .barbjaw: return 50
+        case .siphon: return 35
+        case .glassfin: return 25
         }
     }
 
     public var divingPoints: Int {
         switch self {
-        case .flagship: return 150
-        case .redEscort: return 100
-        case .purpleEmissary: return 80
-        case .blueDrone: return 60
+        case .matriarch: return 180
+        case .barbjaw: return 110
+        case .siphon: return 75
+        case .glassfin: return 50
         }
     }
 }
@@ -179,9 +154,9 @@ public enum GamePhase: Equatable, Sendable {
 }
 
 public enum GameSoundEvent: Equatable, Sendable {
-    case laserFire(x: Float)
-    case alienDestroyed(isFlagship: Bool, x: Float)
-    case flagshipBonus(points: Int, x: Float)
+    case pulseFire(x: Float)
+    case creatureDestroyed(isMatriarch: Bool, x: Float)
+    case matriarchBonus(points: Int, x: Float)
     case playerDeath(x: Float)
     case stageStart
     case extraLife
@@ -191,7 +166,7 @@ public enum GameSoundEvent: Equatable, Sendable {
 public enum HapticEvent: Equatable, Sendable {
     case shot
     case kill(heavy: Bool)
-    case flagshipBonus
+    case matriarchBonus
     case playerDeath
     case extraLife
 }

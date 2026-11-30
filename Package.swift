@@ -2,29 +2,29 @@
 import PackageDescription
 
 let package = Package(
-    name: "Galaxian",
+    name: "Abyssward",
     platforms: [
         .macOS(.v14)
     ],
     products: [
         .library(
-            name: "GalaxianCore",
-            targets: ["GalaxianCore"]
+            name: "AbysswardCore",
+            targets: ["AbysswardCore"]
         ),
         .executable(
-            name: "GalaxianApp",
-            targets: ["GalaxianApp"]
+            name: "AbysswardApp",
+            targets: ["AbysswardApp"]
         )
     ],
     targets: [
         .target(
-            name: "GalaxianCore",
-            path: "Sources/GalaxianCore"
+            name: "AbysswardCore",
+            path: "Sources/AbysswardCore"
         ),
         .executableTarget(
-            name: "GalaxianApp",
-            dependencies: ["GalaxianCore"],
-            path: "Sources/GalaxianApp",
+            name: "AbysswardApp",
+            dependencies: ["AbysswardCore"],
+            path: "Sources/AbysswardApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
                 .linkedFramework("Metal"),
@@ -35,9 +35,9 @@ let package = Package(
             ]
         ),
         .testTarget(
-            name: "GalaxianCoreTests",
-            dependencies: ["GalaxianCore"],
-            path: "Tests/GalaxianCoreTests"
+            name: "AbysswardCoreTests",
+            dependencies: ["AbysswardCore"],
+            path: "Tests/AbysswardCoreTests"
         )
     ]
 )

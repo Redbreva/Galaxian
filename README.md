@@ -1,32 +1,96 @@
-# Galaxian (macOS Native Edition)
+# ABYSSWARD
 
-A standalone, native macOS recreation of the 1979 Namco arcade classic **Galaxian**, built in Swift with **AppKit**, **Metal**, **AVAudioEngine**, **GameController**, and **CoreHaptics** — with zero external dependencies.
+An original deep-sea formation shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters
+of the early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural abyss
+with light shafts, marine snow and rising bubbles, particle effects, haptics and full controller support.
+
+Pilot an armoured diving craft along a trench floor while a school of bioluminescent creatures sways above you.
+They peel away one by one, and in escorted packs, to dive at you. Every school you clear takes you deeper.
+
+![Title](docs/00_title.png)
+![A school of the deep](docs/02_dive1.png)
 
 ## Features
 
-- **Authentic 1979 Namco Gameplay**:
-  - **46-Alien Convoy Formation**: 2 Gold Flagships, 6 Red Escorts, 8 Purple Emissaries, and 30 Blue Drones swaying across a twinkling RGB starfield.
-  - **Curved Dive-Bombing & Flagship Squadrons**: Solo outer-edge divers plus coordinated Flagship + 2 Red Escort V-formations.
-  - **Authentic Scoring**: Formation `60/50/40/30` vs solo diving `150/100/80/60`; destroying both Red Escorts before the diving Flagship awards **`800 pts`** (1 escort = `300`, escorts alive = `200`) and briefly freezes alien firing!
-  - **Single-Shot Precision & Final Swarm Frenzy**: Instant reload on impact/exit with loaded missile visible on the Galaxip nose; last ≤5 aliens wrap cleanly into relentless diving attacks.
-  - **Bonus Galaxip & Namco Stage Flags**: Extra ship at `7,000 pts`, classic `10`-pennant & `1`-flag stage indicators, and persistent Top-8 3-initial high-score table (`~/Library/Application Support/Galaxian/highscores.json`).
-- **Two-Pass Retina Metal Renderer**:
-  - `1344×1536` `rgba16Float` HDR offscreen pipeline at up to 120 FPS with multi-ring phosphor bloom and three display modes (`G` or **View** menu): **Phosphor HD**, **Arcade CRT**, and **Pure Crisp**.
-- **Native 48 kHz Stereo Namco-Inspired Audio**:
-  - Real-time procedural synthesis with rhythmic convoy march hum (accelerating as aliens are cleared), stereo-panned FM dive swoop sirens, crisp laser zaps, LFSR explosions, and Stage Start / Extra Life fanfares.
-- **Full Multi-Device Controls**:
-  - **Mouse / Trackpad**: Direct 1:1 horizontal tracking of the Galaxip; Left or Right click (or hold) fires.
-  - **Keyboard**: `Left`/`Right` or `A`/`D` move (`Shift` precision), `Space`/`Z`/`Up`/`W`/`Return` fire, `P`/`Esc` Pause, `G` Cycle Display Mode, `M` Mute, `F` Fullscreen.
-  - **PS5 DualSense / DualShock 4 & Xbox Wireless (Bluetooth)**: Left/Right stick or D-pad to move; `Cross`/`A`, `R2`/`RT`, `R1`/`RB`, `Square`/`X`, or `L2`/`LT` to fire; `Options`/`Menu` to pause; plus `CoreHaptics` rumble and dynamic DualSense lightbar colors.
+- **An original school of 38 creatures**:
 
-## Building & Running
+  | Creature | In school / diving | Notes |
+  |---|---|---|
+  | **Glassfins** | 25 / 50 | Translucent shoaling fish |
+  | **Siphon jellies** | 35 / 75 | Ribbed bells trailing tentacles |
+  | **Barbjaws** | 50 / 110 | Needle-toothed hunters that escort the matriarchs |
+  | **Matriarchs** | 70 / 180 | Lure-bearing queens that dive with up to two barbjaws |
+
+  Shoot a matriarch's escorts first and she's worth 250, 400 or 1,000. Losing her stuns the school, so it
+  stops firing for a moment.
+- **Depth**: each cleared school takes you 450 m deeper. The water darkens and the light shafts fade.
+  The school's colours shift through four depth bands: Twilight Shelf, Midnight Reef, Abyssal Plain and
+  Hadal Trench. A spare diver comes at 8,000.
+- **Renderer** (Metal, everything drawn in code):
+  - Water lit from far above, slanting light shafts and caustics.
+  - Rock spires and kelp on the trench floor, marine snow and bubble columns.
+  - The diver's floodlights, harpoon pulses, lures and bursts all light the water.
+  - HDR bloom with ACES tone mapping.
+  - Three display modes (`G`): **Modern HD**, **Arcade CRT** and **8-Colour Micro**.
+- **Art**: the diver, glassfins, siphon jellies, barbjaws and matriarchs are original designs drawn with Core
+  Graphics, each with a glow mask and a two-frame swim cycle. When diving, creatures turn to face their
+  direction of travel.
+- **Sound**: a real-time chip synthesiser (square waves and LFSR noise) with filtering and reverb. It plays
+  sonar pulses, muffled bubbling bursts, hull-breach implosions, sonar pings at each new depth, an original
+  title theme and jingles.
+- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Abyssward/highscores.json`.
+
+## Controls
+
+| Action | Keyboard | Mouse / trackpad | DualSense | Xbox |
+|---|---|---|---|---|
+| Move | `←` / `→` or `A` / `D` (`Shift` for fine moves) | The diver follows the pointer | Left stick or D-pad | Left stick or D-pad |
+| Fire (hold to repeat) | `Space`, `Z`, `J`, `↑` or `Return` | Click (or Force Click) | `✕`, `□`, `R2`, `R1` or `L2` | `A`, `X`, `RT`, `RB` or `LT` |
+| Pause | `Esc` or `P` | | Options | Menu |
+
+One harpoon pulse can be in the water at a time. Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
+
+## Building and running
+
+Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open "Galaxian.app"
+open Abyssward.app
 ```
 
-### Run Unit Tests
+Run the tests (school make-up, school vs diving scores, matriarch squadron bonuses and the stunned school,
+the single-pulse rule, dives returning to the school, spare diver, hits on the diver, clearing a school,
+high scores):
+
 ```zsh
 swift test
 ```
+
+Render the screenshot set without opening a window:
+
+```zsh
+.build/release/AbysswardApp --snapshot snapshots
+```
+
+Make release packages (DMG, zip, checksums in `dist/`):
+
+```zsh
+./package_release.sh 2.0
+```
+
+## Layout
+
+| Path | What |
+|---|---|
+| `Sources/AbysswardCore/GameEngine.swift` | The school, sway, dives and squadrons, shots, scoring, stages |
+| `Sources/AbysswardApp/Renderer.swift`, `Shaders.swift` | Metal pipeline and the abyss shader |
+| `Sources/AbysswardApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | Procedural sprite art, glyphs, app icon |
+| `Sources/AbysswardApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles, depth palettes |
+| `Sources/AbysswardApp/Audio.swift` | Chip synthesiser and music |
+| `Sources/AbysswardApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+
+## History
+
+v1.0 of this repository was a recreation of an arcade game. v2.0 reworks it into ABYSSWARD. The formation
+engine is kept, but the name, setting, creatures, art, school make-up, scoring, sound and music are all new.

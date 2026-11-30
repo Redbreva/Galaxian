@@ -1,19 +1,19 @@
 import Foundation
 
-public enum AlienFlightState: Equatable, Sendable {
+public enum CreatureFlightState: Equatable, Sendable {
     case inFormation
     case peelingOut
     case diving
     case returning
 }
 
-public struct Alien: Equatable, Sendable {
+public struct Creature: Equatable, Sendable {
     public let id: Int
-    public let rank: AlienRank
+    public let rank: CreatureRank
     public let gridCol: Int
     public let gridRow: Int
 
-    public var state: AlienFlightState
+    public var state: CreatureFlightState
     public var pos: Vec2
     public var vel: Vec2
     public var angle: Double          // Radians (0 = facing up/formation, pi = diving down)
@@ -28,7 +28,7 @@ public struct Alien: Equatable, Sendable {
 
     public init(
         id: Int,
-        rank: AlienRank,
+        rank: CreatureRank,
         gridCol: Int,
         gridRow: Int,
         pos: Vec2
@@ -52,15 +52,15 @@ public struct Alien: Equatable, Sendable {
     }
 }
 
-public struct FlagshipSquadron: Equatable, Sendable {
+public struct MatriarchSquadron: Equatable, Sendable {
     public let id: Int
-    public let flagshipId: Int
+    public let matriarchId: Int
     public let initialEscortCount: Int
     public var escortsDestroyed: Int
 
-    public init(id: Int, flagshipId: Int, initialEscortCount: Int) {
+    public init(id: Int, matriarchId: Int, initialEscortCount: Int) {
         self.id = id
-        self.flagshipId = flagshipId
+        self.matriarchId = matriarchId
         self.initialEscortCount = initialEscortCount
         self.escortsDestroyed = 0
     }

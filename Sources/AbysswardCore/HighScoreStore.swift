@@ -20,14 +20,14 @@ public final class HighScoreStore {
     public static let maxEntries = 8
 
     public static let defaultEntries: [HighScoreEntry] = [
-        HighScoreEntry(initials: "NAM", score: 19_500, stage: 8),
-        HighScoreEntry(initials: "MID", score: 15_800, stage: 7),
-        HighScoreEntry(initials: "GAL", score: 12_400, stage: 6),
-        HighScoreEntry(initials: "ACE", score: 9_600, stage: 5),
-        HighScoreEntry(initials: "FLG", score: 7_200, stage: 4),
-        HighScoreEntry(initials: "ZAP", score: 5_400, stage: 3),
-        HighScoreEntry(initials: "JET", score: 3_600, stage: 2),
-        HighScoreEntry(initials: "SKY", score: 2_100, stage: 1)
+        HighScoreEntry(initials: "KEL", score: 22_000, stage: 8),
+        HighScoreEntry(initials: "REE", score: 17_500, stage: 7),
+        HighScoreEntry(initials: "COR", score: 13_500, stage: 6),
+        HighScoreEntry(initials: "TID", score: 10_000, stage: 5),
+        HighScoreEntry(initials: "SAL", score: 7_500, stage: 4),
+        HighScoreEntry(initials: "FIN", score: 5_000, stage: 3),
+        HighScoreEntry(initials: "MER", score: 3_500, stage: 2),
+        HighScoreEntry(initials: "DEP", score: 2_000, stage: 1)
     ]
 
     public let fileURL: URL
@@ -44,7 +44,7 @@ public final class HighScoreStore {
             let appSupport = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
                 ?? URL(fileURLWithPath: NSTemporaryDirectory())
             self.fileURL = appSupport
-                .appendingPathComponent("Galaxian", isDirectory: true)
+                .appendingPathComponent("Abyssward", isDirectory: true)
                 .appendingPathComponent("highscores.json")
         }
         self.entries = Self.defaultEntries

@@ -8,8 +8,8 @@ public final class GameEngine {
     public private(set) var lives: Int = 3 // Total lives including active ship
     public private(set) var bonusShipAwarded: Bool = false
 
-    public private(set) var aliens: [Alien] = []
-    public private(set) var squadrons: [Int: FlagshipSquadron] = [:]
+    public private(set) var creatures: [Creature] = []
+    public private(set) var squadrons: [Int: MatriarchSquadron] = [:]
     public private(set) var playerX: Double = Playfield.width * 0.5
     public private(set) var playerShot: PlayerShot?
     public private(set) var enemyShots: [EnemyShot] = []
@@ -28,7 +28,7 @@ public final class GameEngine {
     public let highScoreStore: HighScoreStore
 
     private var diveLaunchTimer: Double = 1.5
-    private var nextAlienId: Int = 1
+    private var nextCreatureId: Int = 1
     private var nextSquadronId: Int = 1
     private var nextShotId: Int = 1
     private var fireRequested: Bool = false
@@ -36,16 +36,16 @@ public final class GameEngine {
     private var pendingSoundEvents: [GameSoundEvent] = []
     private var pendingHapticEvents: [HapticEvent] = []
 
-    public var hasDivingAlien: Bool {
-        aliens.contains(where: { $0.state == .peelingOut || $0.state == .diving })
+    public var hasDivingCreature: Bool {
+        creatures.contains(where: { $0.state == .peelingOut || $0.state == .diving })
     }
 
-    public var hasDivingFlagship: Bool {
-        aliens.contains(where: { $0.rank == .flagship && ($0.state == .peelingOut || $0.state == .diving) })
+    public var hasDivingMatriarch: Bool {
+        creatures.contains(where: { $0.rank == .matriarch && ($0.state == .peelingOut || $0.state == .diving) })
     }
 
-    public var divingAlienPan: Float {
-        guard let diver = aliens.first(where: { $0.state == .peelingOut || $0.state == .diving }) else { return 0 }
+    public var divingCreaturePan: Float {
+        guard let diver = creatures.first(where: { $0.state == .peelingOut || $0.state == .diving }) else { return 0 }
         return Float((diver.pos.x / Playfield.width) * 2.0 - 1.0)
     }
 
@@ -187,11 +187,11 @@ public final class GameEngine {
         switch phase {
         case .title:
             updateFormationSway(dt: dt)
-            syncFormationAliens(dt: dt)
+            syncFormationCreatures(dt: dt)
 
         case .stageIntro(var timer):
             updateFormationSway(dt: dt)
-            syncFormationAliens(dt: dt)
+            syncFormationCreatures(dt: dt)
             timer -= dt
             if timer <= 0 {
                 phase = .playing
@@ -206,18 +206,18 @@ public final class GameEngine {
             fireRequested = false
 
             updateFormationSway(dt: dt)
-            updateAliens(dt: dt)
+            updateCreatures(dt: dt)
             updatePlayerShot(dt: dt)
             updateEnemyShots(dt: dt)
             checkCollisions()
 
-            if case .playing = phase, aliens.isEmpty {
+            if case .playing = phase, creatures.isEmpty {
                 phase = .stageClear(timer: 1.2)
             }
 
         case .playerHit(var timer):
             updateFormationSway(dt: dt)
-            updateAliens(dt: dt)
+            updateCreatures(dt: dt)
             updateEnemyShots(dt: dt)
             timer -= dt
             if timer <= 0 {
@@ -226,7 +226,7 @@ public final class GameEngine {
                     playerX = Playfield.width * 0.5
                     playerShot = nil
                     enemyShots.removeAll()
-                    // Wait until diving aliens finish or snap returning ones smoothly; keep active flow crisp
+                    // Wait until diving creatures finish or snap returning ones smoothly; keep active flow crisp
                     phase = .playing
                 } else {
                     if highScoreStore.qualifies(score: score) {
@@ -260,7 +260,7 @@ public final class GameEngine {
     // MARK: - Testing Helpers
 
     public func clearForTesting() {
-        aliens.removeAll()
+        creatures.removeAll()
         squadrons.removeAll()
         clearCombatEntities()
         stage = 1
@@ -275,42 +275,42 @@ public final class GameEngine {
     }
 
     @discardableResult
-    public func spawnTestAlien(rank: AlienRank, col: Int = 5, row: Int = 2, state: AlienFlightState = .inFormation, pos: Vec2? = nil) -> Int {
+    public func spawnTestCreature(rank: CreatureRank, col: Int = 5, row: Int = 2, state: CreatureFlightState = .inFormation, pos: Vec2? = nil) -> Int {
         let p = pos ?? formationPosition(col: col, row: row)
-        var alien = Alien(id: allocateAlienId(), rank: rank, gridCol: col, gridRow: row, pos: p)
-        alien.state = state
+        var creature = Creature(id: allocateCreatureId(), rank: rank, gridCol: col, gridRow: row, pos: p)
+        creature.state = state
         if state == .diving {
-            alien.vel = Vec2(0, 220)
-            alien.angle = .pi
+            creature.vel = Vec2(0, 220)
+            creature.angle = .pi
         }
-        aliens.append(alien)
-        return alien.id
+        creatures.append(creature)
+        return creature.id
     }
 
     @discardableResult
-    public func launchTestFlagshipSquadron(at pos: Vec2) -> (squadronId: Int, flagshipId: Int, escortIds: [Int]) {
+    public func launchTestMatriarchSquadron(at pos: Vec2) -> (squadronId: Int, matriarchId: Int, escortIds: [Int]) {
         let sid = allocateSquadronId()
-        var flagship = Alien(id: allocateAlienId(), rank: .flagship, gridCol: 3, gridRow: 0, pos: pos)
-        flagship.state = .diving
-        flagship.squadronId = sid
-        flagship.vel = Vec2(0, 180)
-        flagship.angle = .pi
+        var matriarch = Creature(id: allocateCreatureId(), rank: .matriarch, gridCol: 3, gridRow: 0, pos: pos)
+        matriarch.state = .diving
+        matriarch.squadronId = sid
+        matriarch.vel = Vec2(0, 180)
+        matriarch.angle = .pi
 
-        var escort1 = Alien(id: allocateAlienId(), rank: .redEscort, gridCol: 2, gridRow: 1, pos: pos + Vec2(-34, 24))
+        var escort1 = Creature(id: allocateCreatureId(), rank: .barbjaw, gridCol: 2, gridRow: 1, pos: pos + Vec2(-34, 24))
         escort1.state = .diving
         escort1.squadronId = sid
         escort1.vel = Vec2(0, 180)
         escort1.angle = .pi
 
-        var escort2 = Alien(id: allocateAlienId(), rank: .redEscort, gridCol: 4, gridRow: 1, pos: pos + Vec2(34, 24))
+        var escort2 = Creature(id: allocateCreatureId(), rank: .barbjaw, gridCol: 4, gridRow: 1, pos: pos + Vec2(34, 24))
         escort2.state = .diving
         escort2.squadronId = sid
         escort2.vel = Vec2(0, 180)
         escort2.angle = .pi
 
-        aliens.append(contentsOf: [flagship, escort1, escort2])
-        squadrons[sid] = FlagshipSquadron(id: sid, flagshipId: flagship.id, initialEscortCount: 2)
-        return (sid, flagship.id, [escort1.id, escort2.id])
+        creatures.append(contentsOf: [matriarch, escort1, escort2])
+        squadrons[sid] = MatriarchSquadron(id: sid, matriarchId: matriarch.id, initialEscortCount: 2)
+        return (sid, matriarch.id, [escort1.id, escort2.id])
     }
 
     public func spawnTestPlayerShot(pos: Vec2) {
@@ -331,9 +331,9 @@ public final class GameEngine {
 
     // MARK: - Private Formation & Starfield
 
-    private func allocateAlienId() -> Int {
-        defer { nextAlienId += 1 }
-        return nextAlienId
+    private func allocateCreatureId() -> Int {
+        defer { nextCreatureId += 1 }
+        return nextCreatureId
     }
 
     private func allocateSquadronId() -> Int {
@@ -400,27 +400,27 @@ public final class GameEngine {
     }
 
     private func buildFormation() {
-        aliens.removeAll()
+        creatures.removeAll()
         squadrons.removeAll()
         formationOffsetX = 0
         formationDir = 1.0
 
-        // Row 0: 2 Flagships at cols 3, 6
-        for col in [3, 6] {
-            aliens.append(Alien(id: allocateAlienId(), rank: .flagship, gridCol: col, gridRow: 0, pos: formationPosition(col: col, row: 0)))
+        // Row 0: 4 matriarchs, each with a pair of barbjaws below it
+        for col in [1, 3, 6, 8] {
+            creatures.append(Creature(id: allocateCreatureId(), rank: .matriarch, gridCol: col, gridRow: 0, pos: formationPosition(col: col, row: 0)))
         }
-        // Row 1: 6 Red Escorts at cols 2...7
+        // Row 1: 6 barbjaws
         for col in 2...7 {
-            aliens.append(Alien(id: allocateAlienId(), rank: .redEscort, gridCol: col, gridRow: 1, pos: formationPosition(col: col, row: 1)))
+            creatures.append(Creature(id: allocateCreatureId(), rank: .barbjaw, gridCol: col, gridRow: 1, pos: formationPosition(col: col, row: 1)))
         }
-        // Row 2: 8 Purple Emissaries at cols 1...8
+        // Row 2: 8 siphon jellies
         for col in 1...8 {
-            aliens.append(Alien(id: allocateAlienId(), rank: .purpleEmissary, gridCol: col, gridRow: 2, pos: formationPosition(col: col, row: 2)))
+            creatures.append(Creature(id: allocateCreatureId(), rank: .siphon, gridCol: col, gridRow: 2, pos: formationPosition(col: col, row: 2)))
         }
-        // Rows 3...5: 30 Blue Drones at cols 0...9
-        for row in 3...5 {
+        // Rows 3-4: 20 glassfins
+        for row in 3...4 {
             for col in 0...9 {
-                aliens.append(Alien(id: allocateAlienId(), rank: .blueDrone, gridCol: col, gridRow: row, pos: formationPosition(col: col, row: row)))
+                creatures.append(Creature(id: allocateCreatureId(), rank: .glassfin, gridCol: col, gridRow: row, pos: formationPosition(col: col, row: row)))
             }
         }
     }
@@ -438,163 +438,163 @@ public final class GameEngine {
         }
     }
 
-    private func syncFormationAliens(dt: Double) {
-        for idx in aliens.indices where aliens[idx].state == .inFormation {
-            aliens[idx].animPhase += dt * 4.5
-            aliens[idx].pos = formationPosition(col: aliens[idx].gridCol, row: aliens[idx].gridRow)
-            aliens[idx].angle = 0
+    private func syncFormationCreatures(dt: Double) {
+        for idx in creatures.indices where creatures[idx].state == .inFormation {
+            creatures[idx].animPhase += dt * 4.5
+            creatures[idx].pos = formationPosition(col: creatures[idx].gridCol, row: creatures[idx].gridRow)
+            creatures[idx].angle = 0
         }
     }
 
-    // MARK: - Alien Dive-Bombing & Escort Squadrons
+    // MARK: - Creature Dive-Bombing & Escort Squadrons
 
-    private func updateAliens(dt: Double) {
+    private func updateCreatures(dt: Double) {
         // 1. Launch new divers periodically during .playing
         if case .playing = phase {
             diveLaunchTimer -= dt
-            let maxDivers = min(8, 3 + stage / 2 + (aliens.count <= 8 ? 3 : 0))
-            let activeDivers = aliens.filter { $0.state != .inFormation }.count
+            let maxDivers = min(8, 3 + stage / 2 + (creatures.count <= 8 ? 3 : 0))
+            let activeDivers = creatures.filter { $0.state != .inFormation }.count
             if diveLaunchTimer <= 0 && activeDivers < maxDivers {
                 launchNextDive()
                 let baseInterval = max(0.42, 1.55 - Double(stage - 1) * 0.11)
-                diveLaunchTimer = aliens.count <= 6 ? baseInterval * 0.55 : baseInterval
+                diveLaunchTimer = creatures.count <= 6 ? baseInterval * 0.55 : baseInterval
             }
         }
 
-        // 2. Step every alien
-        for idx in aliens.indices {
-            aliens[idx].animPhase += dt * (aliens[idx].state == .inFormation ? 4.5 : 10.5)
+        // 2. Step every creature
+        for idx in creatures.indices {
+            creatures[idx].animPhase += dt * (creatures[idx].state == .inFormation ? 4.5 : 10.5)
 
-            switch aliens[idx].state {
+            switch creatures[idx].state {
             case .inFormation:
-                aliens[idx].pos = formationPosition(col: aliens[idx].gridCol, row: aliens[idx].gridRow)
-                aliens[idx].angle = 0
+                creatures[idx].pos = formationPosition(col: creatures[idx].gridCol, row: creatures[idx].gridRow)
+                creatures[idx].angle = 0
 
             case .peelingOut:
-                aliens[idx].stateTimer += dt
-                let t = aliens[idx].stateTimer
+                creatures[idx].stateTimer += dt
+                let t = creatures[idx].stateTimer
                 // Arch upward & outward then sweep downward
-                let speed = aliens[idx].diveSpeed
+                let speed = creatures[idx].diveSpeed
                 let turnAngle = t / 0.45 * (.pi * 0.95)
-                let vx = aliens[idx].peelSign * sin(turnAngle) * speed * 0.95
+                let vx = creatures[idx].peelSign * sin(turnAngle) * speed * 0.95
                 let vy = -cos(turnAngle) * speed * 0.85
-                aliens[idx].vel = Vec2(vx, vy)
-                aliens[idx].pos = aliens[idx].pos + aliens[idx].vel * dt
-                aliens[idx].angle = atan2(vx, -vy)
+                creatures[idx].vel = Vec2(vx, vy)
+                creatures[idx].pos = creatures[idx].pos + creatures[idx].vel * dt
+                creatures[idx].angle = atan2(vx, -vy)
 
                 if t >= 0.45 {
-                    aliens[idx].state = .diving
-                    aliens[idx].stateTimer = 0
+                    creatures[idx].state = .diving
+                    creatures[idx].stateTimer = 0
                 }
 
             case .diving:
-                aliens[idx].stateTimer += dt
-                let targetX = playerX + aliens[idx].escortOffsetX
-                let dx = targetX - aliens[idx].pos.x
-                let desiredVx = min(195.0, max(-195.0, dx * 1.45)) + sin(aliens[idx].stateTimer * 4.5) * 48.0
-                let speed = aliens[idx].diveSpeed
+                creatures[idx].stateTimer += dt
+                let targetX = playerX + creatures[idx].escortOffsetX
+                let dx = targetX - creatures[idx].pos.x
+                let desiredVx = min(195.0, max(-195.0, dx * 1.45)) + sin(creatures[idx].stateTimer * 4.5) * 48.0
+                let speed = creatures[idx].diveSpeed
                 let vy = max(145.0, sqrt(max(10_000.0, speed * speed - desiredVx * desiredVx * 0.45)))
 
-                aliens[idx].vel = Vec2(desiredVx, vy)
-                aliens[idx].pos = aliens[idx].pos + aliens[idx].vel * dt
-                aliens[idx].angle = atan2(desiredVx, -vy)
+                creatures[idx].vel = Vec2(desiredVx, vy)
+                creatures[idx].pos = creatures[idx].pos + creatures[idx].vel * dt
+                creatures[idx].angle = atan2(desiredVx, -vy)
 
                 // Aimed plasma firing during upper-mid dive
                 if case .playing = phase,
                    enemyFireFreezeTimer <= 0,
-                   aliens[idx].shotsRemaining > 0,
-                   aliens[idx].pos.y > 220 && aliens[idx].pos.y < 520 {
-                    aliens[idx].shotTimer -= dt
-                    if aliens[idx].shotTimer <= 0 {
-                        aliens[idx].shotsRemaining -= 1
-                        aliens[idx].shotTimer = 0.28
-                        spawnEnemyShot(from: aliens[idx].pos)
+                   creatures[idx].shotsRemaining > 0,
+                   creatures[idx].pos.y > 220 && creatures[idx].pos.y < 520 {
+                    creatures[idx].shotTimer -= dt
+                    if creatures[idx].shotTimer <= 0 {
+                        creatures[idx].shotsRemaining -= 1
+                        creatures[idx].shotTimer = 0.28
+                        spawnEnemyShot(from: creatures[idx].pos)
                     }
                 }
 
                 // Past bottom edge -> loop to top
-                if aliens[idx].pos.y > Playfield.height + 24.0 {
-                    aliens[idx].pos.y = -24.0
-                    if aliens.count <= 5 {
+                if creatures[idx].pos.y > Playfield.height + 24.0 {
+                    creatures[idx].pos.y = -24.0
+                    if creatures.count <= 5 {
                         // Final frenzy: continue diving immediately!
-                        aliens[idx].pos.x = min(Playfield.width - 40, max(40, aliens[idx].pos.x))
-                        aliens[idx].shotsRemaining = min(2, 1 + stage / 3)
+                        creatures[idx].pos.x = min(Playfield.width - 40, max(40, creatures[idx].pos.x))
+                        creatures[idx].shotsRemaining = min(2, 1 + stage / 3)
                     } else {
-                        aliens[idx].state = .returning
-                        aliens[idx].squadronId = nil
-                        aliens[idx].escortOffsetX = 0
+                        creatures[idx].state = .returning
+                        creatures[idx].squadronId = nil
+                        creatures[idx].escortOffsetX = 0
                     }
                 }
 
             case .returning:
-                let home = formationPosition(col: aliens[idx].gridCol, row: aliens[idx].gridRow)
-                let delta = home - aliens[idx].pos
+                let home = formationPosition(col: creatures[idx].gridCol, row: creatures[idx].gridRow)
+                let delta = home - creatures[idx].pos
                 let dist = delta.length
                 let returnSpeed = 240.0
                 if dist <= returnSpeed * dt + 2.0 {
-                    aliens[idx].pos = home
-                    aliens[idx].vel = .zero
-                    aliens[idx].angle = 0
-                    aliens[idx].state = .inFormation
+                    creatures[idx].pos = home
+                    creatures[idx].vel = .zero
+                    creatures[idx].angle = 0
+                    creatures[idx].state = .inFormation
                 } else {
                     let dir = delta / dist
-                    aliens[idx].vel = dir * returnSpeed
-                    aliens[idx].pos = aliens[idx].pos + aliens[idx].vel * dt
-                    aliens[idx].angle = atan2(dir.x, -dir.y)
+                    creatures[idx].vel = dir * returnSpeed
+                    creatures[idx].pos = creatures[idx].pos + creatures[idx].vel * dt
+                    creatures[idx].angle = atan2(dir.x, -dir.y)
                 }
             }
         }
     }
 
     private func launchNextDive() {
-        let inForm = aliens.filter { $0.state == .inFormation }
+        let inForm = creatures.filter { $0.state == .inFormation }
         guard !inForm.isEmpty else { return }
 
-        // 28% chance to launch a Flagship Squadron if a Flagship is available in formation
-        if let flagshipIdx = aliens.firstIndex(where: { $0.state == .inFormation && $0.rank == .flagship }),
+        // 28% chance to launch a Matriarch Squadron if a Matriarch is available in formation
+        if let matriarchIdx = creatures.firstIndex(where: { $0.state == .inFormation && $0.rank == .matriarch }),
            Double.random(in: 0...1) < 0.30 {
-            let flagship = aliens[flagshipIdx]
-            let peelSign = flagship.gridCol < 5 ? -1.0 : 1.0
+            let matriarch = creatures[matriarchIdx]
+            let peelSign = matriarch.gridCol < 5 ? -1.0 : 1.0
             let diveSpeed = 215.0 + min(95.0, Double(stage - 1) * 14.0)
 
-            // Find up to 2 adjacent Red Escorts in row 1
-            let escortOffsets = [flagship.gridCol - 1, flagship.gridCol + 1]
+            // Find up to 2 adjacent Barbjaws in row 1
+            let escortOffsets = [matriarch.gridCol - 1, matriarch.gridCol + 1]
             var escortIndices: [Int] = []
             for eCol in escortOffsets {
-                if let eIdx = aliens.firstIndex(where: { $0.state == .inFormation && $0.rank == .redEscort && $0.gridCol == eCol }) {
+                if let eIdx = creatures.firstIndex(where: { $0.state == .inFormation && $0.rank == .barbjaw && $0.gridCol == eCol }) {
                     escortIndices.append(eIdx)
                 }
             }
 
             let sid = allocateSquadronId()
-            squadrons[sid] = FlagshipSquadron(id: sid, flagshipId: flagship.id, initialEscortCount: escortIndices.count)
+            squadrons[sid] = MatriarchSquadron(id: sid, matriarchId: matriarch.id, initialEscortCount: escortIndices.count)
 
-            aliens[flagshipIdx].state = .peelingOut
-            aliens[flagshipIdx].stateTimer = 0
-            aliens[flagshipIdx].peelSign = peelSign
-            aliens[flagshipIdx].squadronId = sid
-            aliens[flagshipIdx].escortOffsetX = 0
-            aliens[flagshipIdx].diveSpeed = diveSpeed
-            aliens[flagshipIdx].shotsRemaining = min(3, 1 + stage / 2)
-            aliens[flagshipIdx].shotTimer = 0.35
+            creatures[matriarchIdx].state = .peelingOut
+            creatures[matriarchIdx].stateTimer = 0
+            creatures[matriarchIdx].peelSign = peelSign
+            creatures[matriarchIdx].squadronId = sid
+            creatures[matriarchIdx].escortOffsetX = 0
+            creatures[matriarchIdx].diveSpeed = diveSpeed
+            creatures[matriarchIdx].shotsRemaining = min(3, 1 + stage / 2)
+            creatures[matriarchIdx].shotTimer = 0.35
 
             for eIdx in escortIndices {
-                let relX = (Double(aliens[eIdx].gridCol) - Double(flagship.gridCol)) * 34.0
-                aliens[eIdx].state = .peelingOut
-                aliens[eIdx].stateTimer = 0
-                aliens[eIdx].peelSign = peelSign
-                aliens[eIdx].squadronId = sid
-                aliens[eIdx].escortOffsetX = relX
-                aliens[eIdx].diveSpeed = diveSpeed
-                aliens[eIdx].shotsRemaining = 1
-                aliens[eIdx].shotTimer = 0.45
+                let relX = (Double(creatures[eIdx].gridCol) - Double(matriarch.gridCol)) * 34.0
+                creatures[eIdx].state = .peelingOut
+                creatures[eIdx].stateTimer = 0
+                creatures[eIdx].peelSign = peelSign
+                creatures[eIdx].squadronId = sid
+                creatures[eIdx].escortOffsetX = relX
+                creatures[eIdx].diveSpeed = diveSpeed
+                creatures[eIdx].shotsRemaining = 1
+                creatures[eIdx].shotTimer = 0.45
             }
             return
         }
 
-        // Otherwise launch an outer-edge non-flagship alien
-        let nonFlagship = inForm.filter { $0.rank != .flagship }
-        let pool = nonFlagship.isEmpty ? inForm : nonFlagship
+        // Otherwise launch an outer-edge non-matriarch creature
+        let nonMatriarch = inForm.filter { $0.rank != .matriarch }
+        let pool = nonMatriarch.isEmpty ? inForm : nonMatriarch
         // Prefer lower rows / outer columns
         let chosen = pool.sorted {
             let edgeA = abs(Double($0.gridCol) - 4.5) + Double($0.gridRow) * 0.8
@@ -602,16 +602,16 @@ public final class GameEngine {
             return edgeA > edgeB
         }.prefix(6).randomElement()!
 
-        if let idx = aliens.firstIndex(where: { $0.id == chosen.id }) {
+        if let idx = creatures.firstIndex(where: { $0.id == chosen.id }) {
             let peelSign = chosen.gridCol < 5 ? -1.0 : 1.0
-            aliens[idx].state = .peelingOut
-            aliens[idx].stateTimer = 0
-            aliens[idx].peelSign = peelSign
-            aliens[idx].squadronId = nil
-            aliens[idx].escortOffsetX = 0
-            aliens[idx].diveSpeed = 220.0 + min(105.0, Double(stage - 1) * 15.0)
-            aliens[idx].shotsRemaining = min(3, 1 + stage / 2)
-            aliens[idx].shotTimer = 0.32
+            creatures[idx].state = .peelingOut
+            creatures[idx].stateTimer = 0
+            creatures[idx].peelSign = peelSign
+            creatures[idx].squadronId = nil
+            creatures[idx].escortOffsetX = 0
+            creatures[idx].diveSpeed = 220.0 + min(105.0, Double(stage - 1) * 15.0)
+            creatures[idx].shotsRemaining = min(3, 1 + stage / 2)
+            creatures[idx].shotTimer = 0.32
         }
     }
 
@@ -620,7 +620,7 @@ public final class GameEngine {
     private func spawnPlayerShot() {
         playerShot = PlayerShot(pos: Vec2(playerX, Playfield.playerY - 14.0))
         let pan = Float((playerX / Playfield.width) * 2.0 - 1.0)
-        pendingSoundEvents.append(.laserFire(x: pan))
+        pendingSoundEvents.append(.pulseFire(x: pan))
         pendingHapticEvents.append(.shot)
     }
 
@@ -657,88 +657,88 @@ public final class GameEngine {
     }
 
     private func checkCollisions() {
-        // 1. Player Shot vs Aliens
+        // 1. Player Shot vs Creatures
         if let shot = playerShot {
-            if let aIdx = aliens.firstIndex(where: { $0.pos.distance(to: shot.pos) < 17.5 }) {
-                let hit = aliens[aIdx]
+            if let aIdx = creatures.firstIndex(where: { $0.pos.distance(to: shot.pos) < 17.5 }) {
+                let hit = creatures[aIdx]
                 playerShot = nil
-                handleAlienHit(atIndex: aIdx, alien: hit)
+                handleCreatureHit(atIndex: aIdx, creature: hit)
             }
         }
 
-        // 2. Enemy Shots vs Galaxip
+        // 2. Enemy Shots vs Diver
         let playerCenter = Vec2(playerX, Playfield.playerY)
         if enemyShots.contains(where: { $0.pos.distance(to: playerCenter) < 15.0 }) {
             triggerPlayerDeath()
             return
         }
 
-        // 3. Diving Aliens vs Galaxip
-        if let hitIdx = aliens.firstIndex(where: { $0.state != .inFormation && $0.pos.distance(to: playerCenter) < 20.0 }) {
-            let alien = aliens[hitIdx]
-            aliens.remove(at: hitIdx)
-            spawnExplosion(at: alien.pos, primary: ColorRGBA(hex: 0xFFE63B), secondary: ColorRGBA(hex: 0xFF3344), isPlayer: false)
+        // 3. Diving Creatures vs Diver
+        if let hitIdx = creatures.firstIndex(where: { $0.state != .inFormation && $0.pos.distance(to: playerCenter) < 20.0 }) {
+            let creature = creatures[hitIdx]
+            creatures.remove(at: hitIdx)
+            spawnExplosion(at: creature.pos, primary: ColorRGBA(hex: 0xFFE63B), secondary: ColorRGBA(hex: 0xFF3344), isPlayer: false)
             triggerPlayerDeath()
         }
     }
 
-    private func handleAlienHit(atIndex idx: Int, alien: Alien) {
-        let isDiving = alien.state != .inFormation
-        let pan = Float((alien.pos.x / Playfield.width) * 2.0 - 1.0)
+    private func handleCreatureHit(atIndex idx: Int, creature: Creature) {
+        let isDiving = creature.state != .inFormation
+        let pan = Float((creature.pos.x / Playfield.width) * 2.0 - 1.0)
 
-        var awardedPoints = isDiving ? alien.rank.divingPoints : alien.rank.formationPoints
+        var awardedPoints = isDiving ? creature.rank.divingPoints : creature.rank.formationPoints
         var isSpecialBonus = false
 
-        if isDiving, let sid = alien.squadronId, var sq = squadrons[sid] {
-            if alien.rank == .redEscort {
+        if isDiving, let sid = creature.squadronId, var sq = squadrons[sid] {
+            if creature.rank == .barbjaw {
                 sq.escortsDestroyed += 1
                 squadrons[sid] = sq
-            } else if alien.rank == .flagship {
+            } else if creature.rank == .matriarch {
                 if sq.initialEscortCount == 2 {
                     switch sq.escortsDestroyed {
-                    case 2: awardedPoints = 800
-                    case 1: awardedPoints = 300
-                    default: awardedPoints = 200
+                    case 2: awardedPoints = 1_000
+                    case 1: awardedPoints = 400
+                    default: awardedPoints = 250
                     }
                 } else if sq.initialEscortCount == 1 {
-                    awardedPoints = sq.escortsDestroyed >= 1 ? 300 : 200
+                    awardedPoints = sq.escortsDestroyed >= 1 ? 400 : 250
                 } else {
-                    awardedPoints = 150
+                    awardedPoints = 180
                 }
                 isSpecialBonus = true
                 squadrons.removeValue(forKey: sid)
             }
         }
 
-        if isDiving && alien.rank == .flagship {
-            // Classic Namco ceasefire: destroying a diving Flagship pauses enemy firing briefly
+        if isDiving && creature.rank == .matriarch {
+            // Losing a diving matriarch stuns the school: no shots for a moment
             enemyFireFreezeTimer = 2.5
-            floatingScores.append(FloatingScore(pos: alien.pos, text: "\(awardedPoints)", color: ColorRGBA(hex: 0xFFE63B)))
+            floatingScores.append(FloatingScore(pos: creature.pos, text: "\(awardedPoints)", color: ColorRGBA(hex: 0xFFE63B)))
             isSpecialBonus = true
         }
 
         addPoints(awardedPoints)
 
-        let colors = explosionColors(for: alien.rank)
-        spawnExplosion(at: alien.pos, primary: colors.0, secondary: colors.1, isPlayer: false)
+        let colors = explosionColors(for: creature.rank)
+        spawnExplosion(at: creature.pos, primary: colors.0, secondary: colors.1, isPlayer: false)
 
         if isSpecialBonus {
-            pendingSoundEvents.append(.flagshipBonus(points: awardedPoints, x: pan))
-            pendingHapticEvents.append(.flagshipBonus)
+            pendingSoundEvents.append(.matriarchBonus(points: awardedPoints, x: pan))
+            pendingHapticEvents.append(.matriarchBonus)
         } else {
-            pendingSoundEvents.append(.alienDestroyed(isFlagship: alien.rank == .flagship, x: pan))
-            pendingHapticEvents.append(.kill(heavy: alien.rank == .flagship || isDiving))
+            pendingSoundEvents.append(.creatureDestroyed(isMatriarch: creature.rank == .matriarch, x: pan))
+            pendingHapticEvents.append(.kill(heavy: creature.rank == .matriarch || isDiving))
         }
 
-        aliens.remove(at: idx)
+        creatures.remove(at: idx)
     }
 
-    private func explosionColors(for rank: AlienRank) -> (ColorRGBA, ColorRGBA) {
+    private func explosionColors(for rank: CreatureRank) -> (ColorRGBA, ColorRGBA) {
         switch rank {
-        case .flagship:       return (ColorRGBA(hex: 0xFFE63B), ColorRGBA(hex: 0xFF3131))
-        case .redEscort:      return (ColorRGBA(hex: 0xFF3B4D), ColorRGBA(hex: 0xFFE63B))
-        case .purpleEmissary: return (ColorRGBA(hex: 0xFF47EB), ColorRGBA(hex: 0x38F0FF))
-        case .blueDrone:      return (ColorRGBA(hex: 0x33D6FF), ColorRGBA(hex: 0xFFFFFF))
+        case .matriarch:       return (ColorRGBA(hex: 0xFFE63B), ColorRGBA(hex: 0xFF3131))
+        case .barbjaw:      return (ColorRGBA(hex: 0xFF3B4D), ColorRGBA(hex: 0xFFE63B))
+        case .siphon: return (ColorRGBA(hex: 0xFF47EB), ColorRGBA(hex: 0x38F0FF))
+        case .glassfin:      return (ColorRGBA(hex: 0x33D6FF), ColorRGBA(hex: 0xFFFFFF))
         }
     }
 

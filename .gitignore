@@ -11,7 +11,9 @@ Package.resolved
 **/.DS_Store
 
 # Bundled app & release artifacts
+Abyssward.app/
 Galaxian.app/
 *.iconset/
 assets/AppIcon.icns
 dist/
+snapshots/
