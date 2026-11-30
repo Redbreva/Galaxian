@@ -1,6 +1,6 @@
 # ABYSSWARD
 
-An original deep-sea formation shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters
+Based on the BBC Model B space blaster game called Galaxians, but re-imagined as a deep-sea formation shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters
 of the early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural abyss
 with light shafts, marine snow and rising bubbles, particle effects, haptics and full controller support.
 
