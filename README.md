@@ -61,11 +61,13 @@ One harpoon pulse can be in the water at a time. Also: `M` mute, `G` display mod
 
 ## Building and running
 
+Everything builds outside iCloud Drive, in `~/Developer/Builds/Galaxian` (`GALAXIAN_BUILD_DIR` to change it).
+
 Needs macOS 14 or later and Xcode (Swift 5.10+).
 
 ```zsh
 ./bundle_app.sh
-open Galaxian.app
+open ~/Developer/Builds/Galaxian/Galaxian.app
 ```
 
 Run the tests (school make-up, school vs diving scores, matriarch squadron bonuses and the stunned school,
@@ -73,16 +75,16 @@ the single-pulse rule, dives returning to the school, spare diver, hits on the d
 high scores):
 
 ```zsh
-swift test
+./run_tests.sh
 ```
 
 Render the screenshot set without opening a window:
 
 ```zsh
-.build/release/GalaxianApp --snapshot snapshots
+~/Developer/Builds/Galaxian/.build/release/GalaxianApp --snapshot ~/Developer/Builds/Galaxian/snapshots
 ```
 
-Make release packages (DMG, zip, checksums in `dist/`):
+Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/`):
 
 ```zsh
 ./package_release.sh 1.1
