@@ -1,4 +1,4 @@
-# GALAXIAN
+# Galaxian — v1.1
 
 Based on the BBC Model B space blaster game called Galaxians, but re-imagined as a deep-sea formation shooter for macOS, in the spirit of the 8-bit home-micro and arcade shooters
 of the early 1980s but built to current standards: Retina Metal rendering with HDR bloom, a procedural abyss
@@ -7,10 +7,27 @@ with light shafts, marine snow and rising bubbles, particle effects, haptics and
 Pilot an armoured diving craft along a trench floor while a school of bioluminescent creatures sways above you.
 They peel away one by one, and in escorted packs, to dive at you. Every school you clear takes you deeper.
 
-![Title](docs/00_title.png)
-![A school of the deep](docs/02_dive1.png)
+## Gallery
 
-## Features
+| Title screen | A school of the deep |
+|---|---|
+| ![Title screen](docs/00_title.png) | ![A school of the deep](docs/02_dive1.png) |
+
+## Downloads
+
+| Release | What | Files |
+|---|---|---|
+| **v1.1** | Current version (this code) | `Galaxian-v1.1-macOS-arm64.dmg`, `Galaxian-v1.1-macOS-arm64.zip` |
+| **v1.0** | First release | `Galaxian-v1.0-macOS-arm64.dmg`, `Galaxian-v1.0-macOS-arm64.zip` |
+
+1. Download `Galaxian-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
+   [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
+2. Open the disk image and drag **Galaxian** into **Applications**.
+3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
+   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
+   `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
+
+## Key Features
 
 - **An original school of 38 creatures**:
 
@@ -50,16 +67,13 @@ They peel away one by one, and in escorted packs, to dive at you. Every school y
 
 One harpoon pulse can be in the water at a time. Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
 
-## Installing a release
+## User Guide
 
-1. Download `Galaxian-v1.1-macOS-arm64.dmg` (or the `.zip`) from the
-   [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
-2. Open the disk image and drag **Galaxian** into **Applications**.
-3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
-   **System Settings → Privacy & Security** and click **Open Anyway**. Or run
-   `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
+The illustrated user guide, `Galaxian_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on).
 
-## Building and running
+It is built from `docs/guide/Galaxian_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout). Edit the Markdown, not the PDF: the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
+
+## Building & Testing
 
 Everything builds outside iCloud Drive, in `~/Developer/Builds/Galaxian` (`GALAXIAN_BUILD_DIR` to change it).
 
@@ -90,7 +104,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/
 ./package_release.sh 1.1
 ```
 
-## Layout
+## Project Structure
 
 | Path | What |
 |---|---|
@@ -105,7 +119,3 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/
 
 v1.0 of this repository was the initial edition. v1.1 reworks the deep-sea art, Metal lighting,
 creatures, scoring, sound and music while keeping the formation engine.
-
-## User Guide
-
-The illustrated user guide, `Galaxian_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Galaxian_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
