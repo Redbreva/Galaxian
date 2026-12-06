@@ -105,3 +105,7 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/
 
 v1.0 of this repository was the initial edition. v1.1 reworks the deep-sea art, Metal lighting,
 creatures, scoring, sound and music while keeping the formation engine.
+
+## User Guide
+
+The illustrated user guide, `Galaxian_UserGuide.pdf`, is packed beside the app in the release downloads (from the next release on). The guide is built from `docs/guide/Galaxian_UserGuide.md` by `python3 docs/guide/build_guide.py` (it needs `wordcraft-cli`, and Swift to check the page layout): the PDF is not kept in the repository, and `./package_release.sh` rebuilds it.
