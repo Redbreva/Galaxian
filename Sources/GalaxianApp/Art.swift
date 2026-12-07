@@ -2,12 +2,12 @@ import AppKit
 import CoreGraphics
 import CoreText
 
-/// Original sprite art for GALAXIAN, drawn procedurally so it stays crisp at any resolution.
-/// Every design is drawn in its own design space (y up) and scaled into the atlas cell.
+/// Procedural 8-bit / BBC Micro and PS5-ready Modern HD space sprite art for Galaxian.
+/// Every design is drawn in its own design space (y up) and scaled into the texture atlas.
 enum Art {
     typealias Add = (_ name: String, _ w: Int, _ h: Int, _ design: CGSize?, _ draw: @escaping (CGContext) -> Void) -> Void
 
-    // MARK: helpers
+    // MARK: Drawing Helpers
 
     static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ a: CGFloat = 1) -> CGColor {
         CGColor(srgbRed: r, green: g, blue: b, alpha: a)
@@ -20,10 +20,6 @@ enum Art {
         for q in pts.dropFirst() { p.addLine(to: CGPoint(x: q.0, y: q.1)) }
         if close { p.closeSubpath() }
         return p
-    }
-
-    static func mirrored(_ pts: [(CGFloat, CGFloat)], about cx: CGFloat) -> [(CGFloat, CGFloat)] {
-        pts.map { (2 * cx - $0.0, $0.1) }
     }
 
     static func linear(_ ctx: CGContext, _ p: CGPath, _ colors: [CGColor], _ a: CGPoint, _ b: CGPoint, locations: [CGFloat]? = nil) {
@@ -71,12 +67,15 @@ enum Art {
         CGPath(ellipseIn: CGRect(x: cx - r, y: cy - r, width: r * 2, height: r * 2), transform: nil)
     }
 
+    static func ellipse(_ cx: CGFloat, _ cy: CGFloat, _ rx: CGFloat, _ ry: CGFloat) -> CGPath {
+        CGPath(ellipseIn: CGRect(x: cx - rx, y: cy - ry, width: rx * 2, height: ry * 2), transform: nil)
+    }
+
     static func rect(_ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat, r: CGFloat = 0) -> CGPath {
         r > 0 ? CGPath(roundedRect: CGRect(x: x, y: y, width: w, height: h), cornerWidth: r, cornerHeight: r, transform: nil)
               : CGPath(rect: CGRect(x: x, y: y, width: w, height: h), transform: nil)
     }
 
-    /// Diagonal hazard stripes clipped to a path.
     static func hazard(_ ctx: CGContext, _ clip: CGPath, from x0: CGFloat, to x1: CGFloat, y0: CGFloat, y1: CGFloat,
                        width: CGFloat, a: CGColor, b: CGColor) {
         ctx.saveGState()
@@ -101,51 +100,60 @@ enum Art {
         }
     }
 
-    static func text(_ ctx: CGContext, _ s: String, at p: CGPoint, size: CGFloat, color: CGColor, font: String = "AvenirNextCondensed-Heavy",
-                     kern: CGFloat = 0) {
-        let f = CTFontCreateWithName(font as CFString, size, nil)
-        let attr = NSAttributedString(string: s, attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): f,
-            NSAttributedString.Key(kCTForegroundColorAttributeName as String): color,
-            NSAttributedString.Key(kCTKernAttributeName as String): kern
-        ])
-        let line = CTLineCreateWithAttributedString(attr)
-        let w = CTLineGetTypographicBounds(line, nil, nil, nil)
+    /// Draws an authentic crisp 8-bit pixel grid (`rows[0]` = top row in CGContext Y-up).
+    static func drawPixelGrid(_ ctx: CGContext, rows: [String], palette: [Character: CGColor]) {
         ctx.saveGState()
-        ctx.textMatrix = .identity
-        ctx.textPosition = CGPoint(x: p.x - CGFloat(w) / 2, y: p.y)
-        CTLineDraw(line, ctx)
+        ctx.setShouldAntialias(false)
+        ctx.interpolationQuality = .none
+        let h = rows.count
+        for (rowIdx, row) in rows.enumerated() {
+            let y = CGFloat(h - 1 - rowIdx)
+            for (colIdx, ch) in row.enumerated() {
+                guard let col = palette[ch] else { continue }
+                ctx.setFillColor(col)
+                ctx.fill(CGRect(x: CGFloat(colIdx), y: y, width: 1.0, height: 1.0))
+            }
+        }
         ctx.restoreGState()
     }
 
-    // Palette
-    static let steelLight = rgb(0.80, 0.83, 0.88)
-    static let steelMid = rgb(0.46, 0.49, 0.56)
-    static let steelDark = rgb(0.17, 0.18, 0.22)
-    static let ink = rgb(0.05, 0.05, 0.07)
+    static let ink = rgb(0.05, 0.05, 0.08)
+    static let steelLight = rgb(0.82, 0.86, 0.92)
+    static let steelMid = rgb(0.46, 0.50, 0.58)
+    static let steelDark = rgb(0.16, 0.18, 0.24)
     static let amber = rgb(1.0, 0.68, 0.12)
     static let hazardDark = rgb(0.1, 0.1, 0.1)
 
-    // MARK: registry
+    // MARK: Atlas Registration
 
     static func register(_ add: Add) {
         add("white", 8, 8, nil) { ctx in
             ctx.setFillColor(rgb(1, 1, 1)); ctx.fill(CGRect(x: 0, y: 0, width: 8, height: 8))
         }
-        add("glassfin0", 180, 180, CGSize(width: 40, height: 40)) { ctx in drawGlassfin(ctx, frame: 0) }
-        add("glassfin1", 180, 180, CGSize(width: 40, height: 40)) { ctx in drawGlassfin(ctx, frame: 1) }
-        add("glassfinGlow", 180, 180, CGSize(width: 40, height: 40), drawGlassfinGlow)
-        add("siphon0", 200, 200, CGSize(width: 44, height: 44)) { ctx in drawSiphon(ctx, frame: 0) }
-        add("siphon1", 200, 200, CGSize(width: 44, height: 44)) { ctx in drawSiphon(ctx, frame: 1) }
-        add("siphonGlow", 200, 200, CGSize(width: 44, height: 44), drawSiphonGlow)
-        add("barbjaw0", 200, 200, CGSize(width: 44, height: 44)) { ctx in drawBarbjaw(ctx, frame: 0) }
-        add("barbjaw1", 200, 200, CGSize(width: 44, height: 44)) { ctx in drawBarbjaw(ctx, frame: 1) }
-        add("barbjawGlow", 200, 200, CGSize(width: 44, height: 44), drawBarbjawGlow)
-        add("matriarch0", 260, 260, CGSize(width: 56, height: 56)) { ctx in drawMatriarch(ctx, frame: 0) }
-        add("matriarch1", 260, 260, CGSize(width: 56, height: 56)) { ctx in drawMatriarch(ctx, frame: 1) }
-        add("matriarchGlow", 260, 260, CGSize(width: 56, height: 56), drawMatriarchGlow)
-        add("diver", 220, 220, CGSize(width: 44, height: 44), drawDiver)
-        add("diverGlow", 220, 220, CGSize(width: 44, height: 44), drawDiverGlow)
+
+        // PS5-Ready Modern HD Space Sprites
+        add("drone0", 192, 192, CGSize(width: 40, height: 40)) { drawDrone($0, frame: 0) }
+        add("drone1", 192, 192, CGSize(width: 40, height: 40)) { drawDrone($0, frame: 1) }
+        add("droneGlow", 192, 192, CGSize(width: 40, height: 40), drawDroneGlow)
+
+        add("raider0", 208, 208, CGSize(width: 44, height: 44)) { drawRaider($0, frame: 0) }
+        add("raider1", 208, 208, CGSize(width: 44, height: 44)) { drawRaider($0, frame: 1) }
+        add("raiderGlow", 208, 208, CGSize(width: 44, height: 44), drawRaiderGlow)
+
+        add("escort0", 208, 208, CGSize(width: 44, height: 44)) { drawEscort($0, frame: 0) }
+        add("escort1", 208, 208, CGSize(width: 44, height: 44)) { drawEscort($0, frame: 1) }
+        add("escortGlow", 208, 208, CGSize(width: 44, height: 44), drawEscortGlow)
+
+        add("flagship0", 256, 256, CGSize(width: 56, height: 56)) { drawFlagship($0, frame: 0) }
+        add("flagship1", 256, 256, CGSize(width: 56, height: 56)) { drawFlagship($0, frame: 1) }
+        add("flagshipGlow", 256, 256, CGSize(width: 56, height: 56), drawFlagshipGlow)
+
+        add("ship", 224, 224, CGSize(width: 44, height: 44)) { drawShip($0, armed: true) }
+        add("shipEmpty", 224, 224, CGSize(width: 44, height: 44)) { drawShip($0, armed: false) }
+        add("shipGlow", 224, 224, CGSize(width: 44, height: 44), drawShipGlow)
+        add("shield", 224, 224, CGSize(width: 44, height: 44), drawShield)
+
+        // Shared Particles & Marquee
         add("dot", 128, 128, CGSize(width: 1, height: 1), drawDot)
         add("spark", 128, 32, CGSize(width: 4, height: 1), drawSpark)
         add("smoke", 128, 128, CGSize(width: 1, height: 1), drawSmoke)
@@ -153,16 +161,36 @@ enum Art {
         add("flare", 256, 256, CGSize(width: 1, height: 1), drawFlare)
         add("beam", 64, 64, CGSize(width: 1, height: 1), drawBeam)
         add("bolt", 128, 48, CGSize(width: 8, height: 3), drawBolt)
-        add("bubble", 96, 96, CGSize(width: 20, height: 20), drawBubble)
         add("reticle", 160, 160, CGSize(width: 100, height: 100), drawReticle)
         for i in 0..<4 {
-            add("debris\(i)", 96, 96, CGSize(width: 20, height: 20)) { ctx in drawScale(ctx, seed: i) }
+            add("debris\(i)", 96, 96, CGSize(width: 20, height: 20)) { drawDebris($0, seed: i) }
         }
         add("logo", 2400, 520, CGSize(width: 1200, height: 260), drawLogo)
         add("vignetteBar", 256, 64, CGSize(width: 1, height: 1), drawBar)
+
+        // Authentic 8-Bit / BBC Micro & Arcade CRT Sprites (crisp 16x16 grids scaled 8x)
+        let bbcDesign = CGSize(width: 16, height: 16)
+        add("bbc_ship", 128, 128, bbcDesign) { drawBBCShip($0, armed: true) }
+        add("bbc_shipEmpty", 128, 128, bbcDesign) { drawBBCShip($0, armed: false) }
+        add("bbc_flagship0", 128, 128, bbcDesign) { drawBBCFlagship($0, frame: 0) }
+        add("bbc_flagship1", 128, 128, bbcDesign) { drawBBCFlagship($0, frame: 1) }
+        add("bbc_escort0", 128, 128, bbcDesign) { drawBBCEscort($0, frame: 0) }
+        add("bbc_escort1", 128, 128, bbcDesign) { drawBBCEscort($0, frame: 1) }
+        add("bbc_raider0", 128, 128, bbcDesign) { drawBBCRaider($0, frame: 0) }
+        add("bbc_raider1", 128, 128, bbcDesign) { drawBBCRaider($0, frame: 1) }
+        add("bbc_drone0", 128, 128, bbcDesign) { drawBBCDrone($0, frame: 0) }
+        add("bbc_drone1", 128, 128, bbcDesign) { drawBBCDrone($0, frame: 1) }
+        add("bbc_playerShot", 64, 128, CGSize(width: 8, height: 16)) { drawBBCPlayerShot($0) }
+        add("bbc_enemyShot0", 64, 128, CGSize(width: 8, height: 16)) { drawBBCEnemyShot($0, frame: 0) }
+        add("bbc_enemyShot1", 64, 128, CGSize(width: 8, height: 16)) { drawBBCEnemyShot($0, frame: 1) }
+        add("bbc_explosion0", 128, 128, bbcDesign) { drawBBCExplosion($0, frame: 0) }
+        add("bbc_explosion1", 128, 128, bbcDesign) { drawBBCExplosion($0, frame: 1) }
+        add("bbc_explosion2", 128, 128, bbcDesign) { drawBBCExplosion($0, frame: 2) }
+        add("bbc_shield", 128, 128, bbcDesign) { drawBBCShield($0) }
+        add("bbc_logo", 1200, 260, CGSize(width: 600, height: 130), drawBBCLogo)
     }
 
-    // MARK: Effects
+    // MARK: Base FX
 
     static func drawDot(_ ctx: CGContext) {
         radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0.5), rgb(1, 1, 1, 0.12), rgb(1, 1, 1, 0)], center: CGPoint(x: 0.5, y: 0.5),
@@ -249,258 +277,642 @@ enum Art {
         ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 0), end: CGPoint(x: 1, y: 0), options: [])
     }
 
-    // Creatures face down the screen (towards the diver): forward is -y in design space.
+    // MARK: - 8-Bit / BBC Micro Space Sprites
+    // Aliens face downward (-y / bottom row) towards the Galaxip!
+    // Galaxip faces upward (+y / top row).
 
-    // MARK: Glassfin — small translucent schooling fish
+    private static let palBBC: [Character: CGColor] = [
+        "W": rgb(1.0, 1.0, 1.0),
+        "R": rgb(1.0, 0.14, 0.18),
+        "Y": rgb(1.0, 0.90, 0.10),
+        "O": rgb(1.0, 0.52, 0.08),
+        "B": rgb(0.18, 0.48, 1.0),
+        "C": rgb(0.12, 0.94, 1.0),
+        "M": rgb(0.95, 0.22, 0.92),
+        "P": rgb(0.65, 0.16, 0.95),
+        "G": rgb(0.20, 1.0, 0.36),
+    ]
 
-    static func drawGlassfin(_ ctx: CGContext, frame: Int) {
-        let sway: CGFloat = frame == 0 ? 2.5 : -2.5
-        // Tail fin at the top
-        let tail = path([(20, 27), (20 + 7 + sway, 37), (20 + sway * 0.4, 33), (20 - 7 + sway, 37)])
-        fill(ctx, tail, rgb(0.85, 0.95, 1, 0.45))
-        stroke(ctx, tail, rgb(0.6, 0.8, 0.9, 0.8), 0.7)
-        // Pectoral fins
-        for s: CGFloat in [-1, 1] {
-            let fin = path([(20 + s * 4, 17), (20 + s * 13, 20 + sway * 0.3 * s), (20 + s * 5, 22)])
-            fill(ctx, fin, rgb(0.85, 0.95, 1, 0.4))
-            stroke(ctx, fin, rgb(0.6, 0.8, 0.9, 0.7), 0.6)
-        }
-        // Glassy body, head at the bottom
-        let body = CGMutablePath()
-        body.move(to: CGPoint(x: 20, y: 4))
-        body.addQuadCurve(to: CGPoint(x: 20, y: 29), control: CGPoint(x: 30, y: 14))
-        body.addQuadCurve(to: CGPoint(x: 20, y: 4), control: CGPoint(x: 10, y: 14))
-        linear(ctx, body, [rgb(0.95, 1, 1, 0.85), rgb(0.6, 0.75, 0.85, 0.55)], CGPoint(x: 16, y: 6), CGPoint(x: 24, y: 28))
-        stroke(ctx, body, rgb(0.15, 0.25, 0.3), 1)
-        // Visible spine and ribs
-        line(ctx, (20, 7), (20, 27), rgb(0.2, 0.3, 0.35, 0.7), 0.9)
-        for y in stride(from: CGFloat(11), to: 26, by: 3) { line(ctx, (17, y + 1), (23, y + 1), rgb(0.2, 0.3, 0.35, 0.4), 0.6) }
-        // Eyes near the snout
-        for s: CGFloat in [-1, 1] { fill(ctx, circle(20 + s * 3, 8, 1.4), rgb(0.05, 0.05, 0.08)) }
+    static func drawBBCShip(_ ctx: CGContext, armed: Bool) {
+        let m: Character = armed ? "Y" : "."
+        let t: Character = armed ? "R" : "."
+        let grid = [
+            ".......\(t)\(t).......",
+            ".......\(m)\(m).......",
+            ".......WW.......",
+            "......WWWW......",
+            "......WWWW......",
+            "...R..WCCW..R...",
+            "...R.WWWWWW.R...",
+            "...W.WBBBBW.W...",
+            "..WW.WWWWWW.WW..",
+            "..WBWWWWWWWWBW..",
+            ".WWBWWBBBBWWBWW.",
+            ".WWWWWBBBBWWWWW.",
+            "WW.WW......WW.WW",
+            "W..WW......WW..W",
+            ".......YY.......",
+            "................",
+        ]
+        drawPixelGrid(ctx, rows: grid, palette: palBBC)
     }
 
-    static func drawGlassfinGlow(_ ctx: CGContext) {
-        for y: CGFloat in [12, 17, 22] { radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0)], center: CGPoint(x: 20, y: y), radius: 2.2) }
+    static func drawBBCFlagship(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "......YYYY......",
+            ".....YYYYYY.....",
+            "..RR..YYYY..RR..",
+            ".RRRR.YYYY.RRRR.",
+            "RRRRRYYYYYYRRRRR",
+            "RRRRYYYYYYYYRRRR",
+            "RRRYYBBYYBBYYRRR",
+            ".RRYYYYYYYYYYRR.",
+            "..RYYYYYYYYYYR..",
+            "....YYYYYYYY....",
+            "....YY.YY.YY....",
+            "....YY.YY.YY....",
+            ".....Y....Y.....",
+            "................",
+            "................",
+            "................",
+        ]
+        let grid1 = [
+            "......YYYY......",
+            ".....YYYYYY.....",
+            "...R..YYYY..R...",
+            "..RRR.YYYY.RRR..",
+            ".RRRRYYYYYYRRRR.",
+            "RRRRRYYYYYYRRRRR",
+            "RRRYYBBYYBBYYRRR",
+            ".RRYYYYYYYYYYRR.",
+            "..RYYYYYYYYYYR..",
+            "....YYYYYYYY....",
+            "....YY.YY.YY....",
+            ".....Y.YY.Y.....",
+            "......Y..Y......",
+            "................",
+            "................",
+            "................",
+        ]
+        drawPixelGrid(ctx, rows: frame == 0 ? grid0 : grid1, palette: palBBC)
     }
 
-    // MARK: Siphon jelly — ribbed bell with trailing tentacles
-
-    static func drawSiphon(_ ctx: CGContext, frame: Int) {
-        // Tentacles hang below the bell
-        for k in 0..<7 {
-            let x0 = 10 + CGFloat(k) * 4
-            let wv: CGFloat = (k + frame) % 2 == 0 ? 3 : -3
-            let tp = CGMutablePath()
-            tp.move(to: CGPoint(x: x0, y: 22))
-            tp.addCurve(to: CGPoint(x: x0 - wv * 0.5, y: 2), control1: CGPoint(x: x0 + wv, y: 15), control2: CGPoint(x: x0 - wv, y: 8))
-            stroke(ctx, tp, rgb(0.85, 0.8, 0.95, 0.6), k % 3 == 0 ? 1.2 : 0.7)
-        }
-        // Oral arms: frilled ribbons in the middle
-        for s: CGFloat in [-1, 1] {
-            let arm = CGMutablePath()
-            arm.move(to: CGPoint(x: 22 + s * 2, y: 23))
-            arm.addCurve(to: CGPoint(x: 22 + s * 4, y: 6), control1: CGPoint(x: 22 + s * 8, y: 17), control2: CGPoint(x: 22 - s * 2, y: 11))
-            stroke(ctx, arm, rgb(0.95, 0.85, 1, 0.8), 2.2)
-        }
-        // Scalloped bell
-        let bell = CGMutablePath()
-        bell.move(to: CGPoint(x: 6, y: 23))
-        bell.addCurve(to: CGPoint(x: 38, y: 23), control1: CGPoint(x: 6, y: 44), control2: CGPoint(x: 38, y: 44))
-        for k in 0..<6 {
-            let x1 = 38 - CGFloat(k + 1) * (32.0 / 6.0)
-            bell.addQuadCurve(to: CGPoint(x: x1, y: 23), control: CGPoint(x: x1 + 32.0 / 12.0, y: 19.5))
-        }
-        bell.closeSubpath()
-        radial(ctx, [rgb(1, 0.98, 1, 0.95), rgb(0.75, 0.7, 0.85, 0.8), rgb(0.45, 0.4, 0.55, 0.75)], center: CGPoint(x: 18, y: 34), radius: 20,
-               locations: [0, 0.55, 1], clip: bell)
-        stroke(ctx, bell, rgb(0.2, 0.15, 0.25), 1.1)
-        // Radial canals and the gonad ring
-        for k in 0..<5 {
-            let x = 10 + CGFloat(k) * 6
-            line(ctx, (22, 37), (x, 24), rgb(0.35, 0.25, 0.45, 0.4), 0.7)
-        }
-        let ring = CGPath(ellipseIn: CGRect(x: 15, y: 27, width: 14, height: 7), transform: nil)
-        stroke(ctx, ring, rgb(0.6, 0.4, 0.7, 0.7), 1.4)
+    static func drawBBCEscort(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "....YY....YY....",
+            ".....Y....Y.....",
+            "...RRRRRRRRRR...",
+            "..RRRRRRRRRRRR..",
+            ".RRRRYYYYYYRRRR.",
+            "RRRRRYYYYYYRRRRR",
+            "RR.RRRYYYYRRR.RR",
+            "R..R.RRRRRR.R..R",
+            "R....RR..RR....R",
+            "....RRR..RRR....",
+            "...RR......RR...",
+            "...R........R...",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        let grid1 = [
+            "....YY....YY....",
+            ".....Y....Y.....",
+            "...RRRRRRRRRR...",
+            "..RRRRRRRRRRRR..",
+            ".RRRRYYYYYYRRRR.",
+            "RRRRRYYYYYYRRRRR",
+            ".RRRRRYYYYRRRRR.",
+            "..RR.RRRRRR.RR..",
+            "..R..RR..RR..R..",
+            "....RRR..RRR....",
+            "....RR....RR....",
+            "....R......R....",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        drawPixelGrid(ctx, rows: frame == 0 ? grid0 : grid1, palette: palBBC)
     }
 
-    static func drawSiphonGlow(_ ctx: CGContext) {
-        radial(ctx, [rgb(1, 1, 1, 0.9), rgb(1, 1, 1, 0)], center: CGPoint(x: 22, y: 30), radius: 9)
-        for k in 0..<6 { fill(ctx, circle(8.6 + CGFloat(k) * 5.4, 23, 1.1), rgb(1, 1, 1)) }
+    static func drawBBCRaider(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "...CC......CC...",
+            "....CC....CC....",
+            "...MMMMMMMMMM...",
+            "..MMMPPPPPPMMM..",
+            ".MMMYYPPPPYYMMM.",
+            "MMMMPPPPPPPPMMMM",
+            "MM.MMPPPPPPMM.MM",
+            "M..MMMPPPPMMM..M",
+            "....MM....MM....",
+            "...MMM....MMM...",
+            "..MM........MM..",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        let grid1 = [
+            "...CC......CC...",
+            "....CC....CC....",
+            "...MMMMMMMMMM...",
+            "..MMMPPPPPPMMM..",
+            ".MMMYYPPPPYYMMM.",
+            "MMMMPPPPPPPPMMMM",
+            ".MMMMPPPPPPMMMM.",
+            "..MM.MPPPPM.MM..",
+            "..M..MM..MM..M..",
+            "....MM....MM....",
+            "...MM......MM...",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        drawPixelGrid(ctx, rows: frame == 0 ? grid0 : grid1, palette: palBBC)
     }
 
-    // MARK: Barbjaw — fanged hunter, seen head-on
-
-    static func drawBarbjaw(_ ctx: CGContext, frame: Int) {
-        let gape: CGFloat = frame == 0 ? 0 : 2.5
-        // Dorsal spines
-        for k in 0..<5 {
-            let x = 12 + CGFloat(k) * 5
-            fill(ctx, path([(x - 2, 33), (x + CGFloat(k - 2) * 1.5, 42), (x + 2, 33)]), rgb(0.55, 0.5, 0.48))
-        }
-        // Side fins
-        for s: CGFloat in [-1, 1] {
-            let fin = path([(22 + s * 13, 24), (22 + s * 21, 30), (22 + s * 20, 18), (22 + s * 14, 16)])
-            linear(ctx, fin, [rgb(0.8, 0.75, 0.72), rgb(0.35, 0.3, 0.3)], CGPoint(x: 22 + s * 14, y: 24), CGPoint(x: 22 + s * 21, y: 18))
-            stroke(ctx, fin, ink, 0.9)
-            for k in 0..<3 { line(ctx, (22 + s * 14, 18 + CGFloat(k) * 3), (22 + s * 20, 19 + CGFloat(k) * 4), rgb(0, 0, 0, 0.3), 0.6) }
-        }
-        // Head
-        let head = path([(8, 22), (11, 34), (22, 37), (33, 34), (36, 22), (32, 12), (22, 9), (12, 12)])
-        radial(ctx, [rgb(0.96, 0.94, 0.9), rgb(0.62, 0.58, 0.55), rgb(0.28, 0.24, 0.22)], center: CGPoint(x: 18, y: 30), radius: 22,
-               locations: [0, 0.5, 1], clip: head)
-        stroke(ctx, head, ink, 1.3)
-        // Gaping jaw full of needle teeth
-        let jaw = path([(13, 14 + gape), (22, 6 - gape), (31, 14 + gape), (22, 16)])
-        fill(ctx, jaw, rgb(0.08, 0.02, 0.03))
-        stroke(ctx, jaw, ink, 1)
-        for k in 0..<7 {
-            let x = 14 + CGFloat(k) * 2.7
-            let up: CGFloat = (k % 2 == 0) ? 1 : -1
-            fill(ctx, path([(x - 0.8, 14 + gape - CGFloat(abs(k - 3)) * 1.2), (x, 9 - gape * 0.5 + up), (x + 0.8, 14 + gape - CGFloat(abs(k - 3)) * 1.2)]),
-                 rgb(0.95, 0.95, 0.9))
-        }
-        // Eyes
-        for s: CGFloat in [-1, 1] {
-            fill(ctx, circle(22 + s * 7, 24, 3.4), rgb(0.95, 0.9, 0.6))
-            fill(ctx, circle(22 + s * 7, 24, 1.6), rgb(0.05, 0.02, 0.02))
-        }
-        line(ctx, (14, 30), (30, 30), rgb(0, 0, 0, 0.25), 0.7)
+    static func drawBBCDrone(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "....CC....CC....",
+            ".....CCCCCC.....",
+            "...BBBBBBBBBB...",
+            "..BBBBCCCCBBBB..",
+            ".BBBYYBBBBYYBBB.",
+            "BBBBBBBBBBBBBBBB",
+            "BB.BBBBBBBBBB.BB",
+            "B...BB....BB...B",
+            "....BB....BB....",
+            "...BB......BB...",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        let grid1 = [
+            "....CC....CC....",
+            ".....CCCCCC.....",
+            "...BBBBBBBBBB...",
+            "..BBBBCCCCBBBB..",
+            ".BBBYYBBBBYYBBB.",
+            "BBBBBBBBBBBBBBBB",
+            ".BBBBBBBBBBBBBB.",
+            "..B.BB....BB.B..",
+            "....BB....BB....",
+            "....BB....BB....",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        drawPixelGrid(ctx, rows: frame == 0 ? grid0 : grid1, palette: palBBC)
     }
 
-    static func drawBarbjawGlow(_ ctx: CGContext) {
-        for s: CGFloat in [-1, 1] { radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0)], center: CGPoint(x: 22 + s * 7, y: 24), radius: 5) }
+    static func drawBBCPlayerShot(_ ctx: CGContext) {
+        let grid = [
+            "...RR...",
+            "...WW...",
+            "...YY...",
+            "...YY...",
+            "...YY...",
+            "...YY...",
+            "...YY...",
+            "...YY...",
+            "...OO...",
+            "...OO...",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+        ]
+        drawPixelGrid(ctx, rows: grid, palette: palBBC)
     }
 
-    // MARK: Matriarch — great lure-bearing queen of the school
+    static func drawBBCEnemyShot(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "...RR...",
+            "..RRRR..",
+            "...WW...",
+            "...YY...",
+            "...YY...",
+            "...WW...",
+            "..RRRR..",
+            "...RR...",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+        ]
+        let grid1 = [
+            "...YY...",
+            "...WW...",
+            "..RRRR..",
+            "...YY...",
+            "..RRRR..",
+            "...WW...",
+            "...YY...",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+            "........",
+        ]
+        drawPixelGrid(ctx, rows: frame == 0 ? grid0 : grid1, palette: palBBC)
+    }
 
-    static func drawMatriarch(_ ctx: CGContext, frame: Int) {
-        let sway: CGFloat = frame == 0 ? 1.5 : -1.5
-        // Lure stalk arching over the head
-        let stalk = CGMutablePath()
-        stalk.move(to: CGPoint(x: 28, y: 40))
-        stalk.addQuadCurve(to: CGPoint(x: 28 + 12 + sway, y: 52), control: CGPoint(x: 26, y: 55))
-        stroke(ctx, stalk, rgb(0.5, 0.45, 0.42), 1.6)
-        fill(ctx, circle(40 + sway, 51, 3.4), rgb(0.9, 0.95, 0.8))
-        // Crown of spines
-        for k in 0..<7 {
-            let a = CGFloat.pi * (0.2 + 0.6 * CGFloat(k) / 6)
-            let base = CGPoint(x: 28 + cos(a) * 15, y: 30 + sin(a) * 10)
-            let tip = CGPoint(x: 28 + cos(a) * 24, y: 30 + sin(a) * 18)
-            fill(ctx, path([(base.x - 2, base.y), (tip.x, tip.y), (base.x + 2, base.y)]), rgb(0.6, 0.55, 0.5))
-        }
-        // Long trailing fins
+    static func drawBBCExplosion(_ ctx: CGContext, frame: Int) {
+        let grid0 = [
+            "................",
+            "................",
+            "................",
+            "....R......R....",
+            ".....Y....Y.....",
+            "......WWWW......",
+            "....YYWWWWYY....",
+            "...RWWWWWWWWR...",
+            "....YYWWWWYY....",
+            "......WWWW......",
+            ".....Y....Y.....",
+            "....R......R....",
+            "................",
+            "................",
+            "................",
+            "................",
+        ]
+        let grid1 = [
+            "..R..........R..",
+            "...Y........Y...",
+            "......R..R......",
+            "..Y..YWWWWY..Y..",
+            "....YYWWWWYY....",
+            ".R..WWWWWWWW..R.",
+            "....WWYYYYWW....",
+            ".Y..WWYYYYWW..Y.",
+            "....WWWWWWWW....",
+            ".R..YYWWWWYY..R.",
+            "....Y.WWWW.Y....",
+            "..Y..R....R..Y..",
+            "...R........R...",
+            "..R..........R..",
+            "................",
+            "................",
+        ]
+        let grid2 = [
+            "R..............R",
+            "..O..........O..",
+            "....R......R....",
+            "......O..O......",
+            "..O..........O..",
+            "....R......R....",
+            ".......YY.......",
+            "R..O........O..R",
+            ".......YY.......",
+            "....R......R....",
+            "..O..........O..",
+            "......O..O......",
+            "....R......R....",
+            "..O..........O..",
+            "R..............R",
+            "................",
+        ]
+        let grid = frame == 0 ? grid0 : (frame == 1 ? grid1 : grid2)
+        drawPixelGrid(ctx, rows: grid, palette: palBBC)
+    }
+
+    static func drawBBCShield(_ ctx: CGContext) {
+        let grid = [
+            "....CCCCCCCC....",
+            "..CC........CC..",
+            ".C............C.",
+            ".C............C.",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            "C..............C",
+            ".C............C.",
+            ".C............C.",
+            "..CC........CC..",
+            "....CCCCCCCC....",
+        ]
+        drawPixelGrid(ctx, rows: grid, palette: palBBC)
+    }
+
+    static func drawBBCLogo(_ ctx: CGContext) {
+        let font = CTFontCreateWithName("Courier-Bold" as CFString, 104, nil)
+        let text = "GALAXIAN"
+        let attr = NSAttributedString(string: text, attributes: [
+            NSAttributedString.Key(kCTFontAttributeName as String): font,
+            NSAttributedString.Key(kCTKernAttributeName as String): 8
+        ])
+        let ctLine = CTLineCreateWithAttributedString(attr)
+        let w = CTLineGetTypographicBounds(ctLine, nil, nil, nil)
+        let origin = CGPoint(x: (600 - CGFloat(w)) / 2 + 4, y: 26)
+
+        ctx.saveGState()
+        ctx.setShouldAntialias(false)
+        ctx.textMatrix = .identity
+        ctx.setLineJoin(.miter)
+        ctx.setTextDrawingMode(.stroke)
+        ctx.setLineWidth(10)
+        ctx.setStrokeColor(rgb(0.95, 0.14, 0.18))
+        ctx.textPosition = origin
+        CTLineDraw(ctLine, ctx)
+
+        ctx.setTextDrawingMode(.fill)
+        ctx.setFillColor(rgb(1.0, 0.90, 0.12))
+        ctx.textPosition = origin
+        CTLineDraw(ctLine, ctx)
+        ctx.restoreGState()
+    }
+
+    // MARK: - PS5-Ready Modern HD Space Sprites
+    // Aliens point downward (-y) in design space; Player Galaxip points upward (+y).
+
+    /// Drone (100/50 pts): Cobalt & cyan crescent-wing interceptor
+    static func drawDrone(_ ctx: CGContext, frame: Int) {
+        let flap: CGFloat = frame == 0 ? 3.2 : -2.4
+        // Wing struts & swept outer wings
         for s: CGFloat in [-1, 1] {
-            let fin = CGMutablePath()
-            fin.move(to: CGPoint(x: 28 + s * 15, y: 26))
-            fin.addCurve(to: CGPoint(x: 28 + s * 26, y: 6 + sway * s), control1: CGPoint(x: 28 + s * 28, y: 26),
-                         control2: CGPoint(x: 28 + s * 30, y: 14))
-            fin.addCurve(to: CGPoint(x: 28 + s * 13, y: 16), control1: CGPoint(x: 28 + s * 22, y: 10), control2: CGPoint(x: 28 + s * 16, y: 12))
-            fin.closeSubpath()
-            linear(ctx, fin, [rgb(0.85, 0.8, 0.9, 0.9), rgb(0.4, 0.35, 0.45, 0.6)], CGPoint(x: 28 + s * 15, y: 24), CGPoint(x: 28 + s * 26, y: 6))
-            stroke(ctx, fin, ink, 0.9)
-            for k in 0..<4 { line(ctx, (28 + s * 15, 22 - CGFloat(k) * 2), (28 + s * (20 + CGFloat(k) * 2), 10 + CGFloat(k)), rgb(0, 0, 0, 0.3), 0.6) }
+            let wing = path([
+                (20 + s * 6, 22),
+                (20 + s * 17.5, 29 + flap),
+                (20 + s * 16.0, 17 + flap * 0.4),
+                (20 + s * 9, 13)
+            ])
+            linear(ctx, wing, [rgb(0.32, 0.85, 1.0), rgb(0.10, 0.34, 0.82), rgb(0.05, 0.14, 0.42)],
+                   CGPoint(x: 20, y: 30), CGPoint(x: 20 + s * 18, y: 14), locations: [0, 0.55, 1])
+            stroke(ctx, wing, ink, 1.0)
+            // Wing leading edge highlight
+            line(ctx, (20 + s * 7, 21), (20 + s * 16.5, 27 + flap), rgb(0.65, 0.96, 1.0, 0.85), 0.9)
+            // Tail pincer
+            let leg = path([(20 + s * 4, 13), (20 + s * 7.5, 6), (20 + s * 3.5, 8), (20 + s * 1.8, 12)])
+            fill(ctx, leg, rgb(0.18, 0.65, 0.98))
+            stroke(ctx, leg, ink, 0.8)
         }
-        // Body
-        let body = path([(12, 24), (15, 37), (28, 42), (41, 37), (44, 24), (40, 13), (28, 8), (16, 13)])
-        radial(ctx, [rgb(0.98, 0.96, 0.92), rgb(0.66, 0.6, 0.6), rgb(0.3, 0.26, 0.28)], center: CGPoint(x: 23, y: 34), radius: 28,
-               locations: [0, 0.5, 1], clip: body)
-        stroke(ctx, body, ink, 1.4)
-        // Scale pattern
-        for row in 0..<3 {
-            for k in 0..<4 {
-                let cx = 19 + CGFloat(k) * 6 + CGFloat(row % 2) * 3, cy = 33 - CGFloat(row) * 5
-                let arc = CGMutablePath()
-                arc.addArc(center: CGPoint(x: cx, y: cy), radius: 2.6, startAngle: .pi, endAngle: 0, clockwise: true)
-                stroke(ctx, arc, rgb(0, 0, 0, 0.22), 0.6)
-            }
-        }
-        // Cavernous mouth
-        let mouth = path([(17, 15), (28, 7), (39, 15), (28, 18)])
-        fill(ctx, mouth, rgb(0.06, 0.02, 0.05))
-        stroke(ctx, mouth, ink, 1)
-        for k in 0..<9 {
-            let x = 18.5 + CGFloat(k) * 2.4
-            fill(ctx, path([(x - 0.7, 15.5 - CGFloat(abs(k - 4)) * 0.9), (x, 11.5), (x + 0.7, 15.5 - CGFloat(abs(k - 4)) * 0.9)]), rgb(0.95, 0.95, 0.9))
-        }
-        // Eyes
+        // Armored central carapace
+        let hull = path([(20, 34), (27, 26), (28, 15), (23, 8), (17, 8), (12, 15), (13, 26)])
+        linear(ctx, hull, [rgb(0.68, 0.95, 1.0), rgb(0.18, 0.48, 0.92), rgb(0.06, 0.16, 0.45)],
+               CGPoint(x: 15, y: 33), CGPoint(x: 25, y: 9), locations: [0, 0.48, 1])
+        stroke(ctx, hull, ink, 1.2)
+        // Crown sensor bar
+        fill(ctx, rect(15, 28, 10, 3.2, r: 1.5), rgb(0.20, 0.95, 1.0))
+        // Glowing yellow sensor eyes
         for s: CGFloat in [-1, 1] {
-            fill(ctx, circle(28 + s * 8, 25, 3.8), rgb(0.95, 0.85, 0.5))
-            fill(ctx, circle(28 + s * 8, 25, 1.8), rgb(0.05, 0.02, 0.02))
+            fill(ctx, ellipse(20 + s * 4.2, 17, 2.2, 1.8), rgb(1.0, 0.92, 0.18))
+        }
+        // Panel seam
+        line(ctx, (20, 32), (20, 12), rgb(0.04, 0.10, 0.28, 0.45), 0.8)
+    }
+
+    static func drawDroneGlow(_ ctx: CGContext) {
+        radial(ctx, [rgb(0.2, 0.92, 1.0, 0.85), rgb(0.2, 0.92, 1.0, 0)], center: CGPoint(x: 20, y: 29.5), radius: 7)
+        for s: CGFloat in [-1, 1] {
+            radial(ctx, [rgb(1.0, 0.94, 0.3, 1.0), rgb(1.0, 0.94, 0.3, 0)], center: CGPoint(x: 20 + s * 4.2, y: 17), radius: 3.6)
         }
     }
 
-    static func drawMatriarchGlow(_ ctx: CGContext) {
-        radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0.5), rgb(1, 1, 1, 0)], center: CGPoint(x: 40, y: 51), radius: 9, locations: [0, 0.4, 1])
-        for s: CGFloat in [-1, 1] { radial(ctx, [rgb(1, 1, 1, 0.9), rgb(1, 1, 1, 0)], center: CGPoint(x: 28 + s * 8, y: 25), radius: 5) }
+    /// Raider (75/35 pts): Amethyst-violet & electric cyan cosmic invader
+    static func drawRaider(_ ctx: CGContext, frame: Int) {
+        let flap: CGFloat = frame == 0 ? 3.5 : -2.2
+        // Top cybernetic antennae
+        for s: CGFloat in [-1, 1] {
+            line(ctx, (22 + s * 5, 34), (22 + s * 10, 41), rgb(0.25, 0.96, 1.0), 1.6)
+            fill(ctx, circle(22 + s * 10, 41, 1.6), rgb(0.85, 1.0, 1.0))
+        }
+        // Serrated battle wings
+        for s: CGFloat in [-1, 1] {
+            let wing = path([
+                (22 + s * 7, 27),
+                (22 + s * 19.5, 33 + flap),
+                (22 + s * 20.5, 22 + flap * 0.4),
+                (22 + s * 14.5, 14),
+                (22 + s * 8, 17)
+            ])
+            linear(ctx, wing, [rgb(0.95, 0.42, 0.98), rgb(0.55, 0.16, 0.78), rgb(0.22, 0.06, 0.40)],
+                   CGPoint(x: 22, y: 33), CGPoint(x: 22 + s * 20, y: 14), locations: [0, 0.55, 1])
+            stroke(ctx, wing, ink, 1.1)
+            // Mandible
+            let tusk = path([(22 + s * 4.5, 13), (22 + s * 8.5, 5), (22 + s * 4.0, 7.5), (22 + s * 2.0, 12)])
+            fill(ctx, tusk, rgb(0.88, 0.32, 0.95))
+            stroke(ctx, tusk, ink, 0.9)
+        }
+        // Central metallic carapace
+        let body = path([(22, 36), (31, 29), (32, 17), (26, 9), (18, 9), (12, 17), (13, 29)])
+        linear(ctx, body, [rgb(0.96, 0.65, 1.0), rgb(0.62, 0.18, 0.85), rgb(0.24, 0.06, 0.42)],
+               CGPoint(x: 16, y: 35), CGPoint(x: 28, y: 10), locations: [0, 0.5, 1])
+        stroke(ctx, body, ink, 1.3)
+        // Cyan plasma core
+        let core = path([(22, 29), (26, 23), (22, 18), (18, 23)])
+        fill(ctx, core, rgb(0.22, 0.98, 1.0))
+        stroke(ctx, core, ink, 0.8)
+        // Amber eyes
+        for s: CGFloat in [-1, 1] {
+            fill(ctx, circle(22 + s * 5.2, 18, 2.2), rgb(1.0, 0.88, 0.20))
+        }
     }
 
-    // MARK: The diver — armoured submersible, bow pointing up
+    static func drawRaiderGlow(_ ctx: CGContext) {
+        radial(ctx, [rgb(0.25, 0.96, 1.0, 0.95), rgb(0.25, 0.96, 1.0, 0)], center: CGPoint(x: 22, y: 23), radius: 7)
+        for s: CGFloat in [-1, 1] {
+            radial(ctx, [rgb(1.0, 0.85, 0.25, 0.95), rgb(1.0, 0.85, 0.25, 0)], center: CGPoint(x: 22 + s * 5.2, y: 18), radius: 3.5)
+        }
+    }
 
-    static func drawDiver(_ ctx: CGContext) {
-        // Stern thrusters
+    /// Escort Commander (110/50 pts): Crimson armored Galaxian wing commander
+    static func drawEscort(_ ctx: CGContext, frame: Int) {
+        let flap: CGFloat = frame == 0 ? 3.5 : -2.8
+        // Twin gold radar horns
         for s: CGFloat in [-1, 1] {
-            let pod = rect(22 + s * 11 - 4, 4, 8, 14, r: 3.5)
-            linear(ctx, pod, [rgb(0.75, 0.72, 0.62), rgb(0.3, 0.28, 0.24)], CGPoint(x: 22 + s * 11 - 4, y: 0), CGPoint(x: 22 + s * 11 + 4, y: 0))
-            stroke(ctx, pod, ink, 1)
-            fill(ctx, rect(22 + s * 11 - 3, 2, 6, 3, r: 1), rgb(0.15, 0.15, 0.15))
-            for k in 0..<3 { line(ctx, (22 + s * 11 - 3.5, 8 + CGFloat(k) * 3), (22 + s * 11 + 3.5, 8 + CGFloat(k) * 3), rgb(0, 0, 0, 0.3), 0.6) }
+            fill(ctx, path([(22 + s * 4, 34), (22 + s * 8.5, 42), (22 + s * 5.8, 33)]), rgb(1.0, 0.84, 0.18))
+            stroke(ctx, path([(22 + s * 4, 34), (22 + s * 8.5, 42), (22 + s * 5.8, 33)]), ink, 0.8)
         }
-        // Stabiliser fins
+        // Heavy crimson interceptor wings
         for s: CGFloat in [-1, 1] {
-            let fin = path([(22 + s * 7, 20), (22 + s * 19, 14), (22 + s * 19, 10), (22 + s * 7, 13)])
-            fill(ctx, fin, rgb(0.85, 0.45, 0.12))
-            stroke(ctx, fin, ink, 0.9)
+            let wing = path([
+                (22 + s * 7, 29),
+                (22 + s * 20.5, 34 + flap),
+                (22 + s * 21.0, 20 + flap * 0.4),
+                (22 + s * 14, 12),
+                (22 + s * 8, 17)
+            ])
+            linear(ctx, wing, [rgb(1.0, 0.42, 0.36), rgb(0.84, 0.12, 0.16), rgb(0.38, 0.04, 0.08)],
+                   CGPoint(x: 22, y: 34), CGPoint(x: 22 + s * 21, y: 12), locations: [0, 0.55, 1])
+            stroke(ctx, wing, ink, 1.1)
+            // Gold wing stripe
+            line(ctx, (22 + s * 9, 25), (22 + s * 17.5, 28 + flap * 0.7), rgb(1.0, 0.84, 0.24), 1.6)
+            // Wingtip cannon / pincer
+            let claw = path([(22 + s * 5, 14), (22 + s * 9, 5), (22 + s * 4.5, 8), (22 + s * 2.5, 12)])
+            fill(ctx, claw, rgb(1.0, 0.28, 0.26))
+            stroke(ctx, claw, ink, 0.9)
         }
-        // Hull: armoured, faceted, bow up
-        let hull = path([(22, 40), (29, 33), (31, 20), (28, 8), (16, 8), (13, 20), (15, 33)])
-        linear(ctx, hull, [rgb(0.96, 0.9, 0.62), rgb(0.85, 0.66, 0.22), rgb(0.42, 0.3, 0.1)],
-               CGPoint(x: 14, y: 34), CGPoint(x: 30, y: 10), locations: [0, 0.5, 1])
+        // Armored fuselage
+        let hull = path([(22, 37), (31, 30), (32, 16), (26, 9), (18, 9), (12, 16), (13, 30)])
+        linear(ctx, hull, [rgb(1.0, 0.56, 0.48), rgb(0.88, 0.14, 0.18), rgb(0.36, 0.04, 0.08)],
+               CGPoint(x: 16, y: 36), CGPoint(x: 28, y: 10), locations: [0, 0.5, 1])
         stroke(ctx, hull, ink, 1.3)
-        // Hull plating and rivets
-        line(ctx, (14, 22), (30, 22), rgb(0, 0, 0, 0.3), 0.8)
-        line(ctx, (15, 14), (29, 14), rgb(0, 0, 0, 0.3), 0.8)
-        rivets(ctx, [(16, 18), (28, 18), (17, 26), (27, 26)], r: 0.9)
-        // Faceted viewport
-        let port = path([(22, 33), (26, 29), (26, 24), (22, 22), (18, 24), (18, 29)])
-        linear(ctx, port, [rgb(0.55, 0.95, 1), rgb(0.05, 0.3, 0.45)], CGPoint(x: 19, y: 32), CGPoint(x: 25, y: 23))
-        stroke(ctx, port, ink, 1)
-        line(ctx, (22, 33), (22, 22), rgb(0, 0, 0, 0.35), 0.6)
-        fill(ctx, path([(19.5, 29), (21.5, 31.5), (21.5, 27)]), rgb(1, 1, 1, 0.7))
-        // Harpoon launcher at the bow
-        fill(ctx, rect(20.5, 38, 3, 6, r: 1), steelDark)
-        // Floodlights
-        for s: CGFloat in [-1, 1] { fill(ctx, circle(22 + s * 6, 35, 1.6), rgb(0.95, 0.95, 0.8)) }
-    }
-
-    static func drawDiverGlow(_ ctx: CGContext) {
+        // Gold breastplate crest
+        let crest = path([(22, 31), (27, 24), (22, 17), (17, 24)])
+        linear(ctx, crest, [rgb(1.0, 0.95, 0.55), rgb(0.95, 0.65, 0.10)], CGPoint(x: 18, y: 30), CGPoint(x: 26, y: 18))
+        stroke(ctx, crest, ink, 0.9)
+        // Glowing white-yellow eyes
         for s: CGFloat in [-1, 1] {
-            radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0)], center: CGPoint(x: 22 + s * 6, y: 35), radius: 3.5)
-            radial(ctx, [rgb(1, 1, 1, 1), rgb(1, 1, 1, 0)], center: CGPoint(x: 22 + s * 11, y: 3), radius: 4)
+            fill(ctx, circle(22 + s * 5.2, 16, 2.3), rgb(1.0, 0.96, 0.65))
         }
-        radial(ctx, [rgb(1, 1, 1, 0.8), rgb(1, 1, 1, 0)], center: CGPoint(x: 22, y: 28), radius: 4)
     }
 
-    // MARK: Bubbles and scales
-
-    static func drawBubble(_ ctx: CGContext) {
-        radial(ctx, [rgb(1, 1, 1, 0.05), rgb(1, 1, 1, 0.15), rgb(1, 1, 1, 0.7)], center: CGPoint(x: 10, y: 10), radius: 8,
-               locations: [0, 0.7, 1], clip: circle(10, 10, 8))
-        stroke(ctx, circle(10, 10, 8), rgb(1, 1, 1, 0.8), 0.8)
-        fill(ctx, CGPath(ellipseIn: CGRect(x: 5.5, y: 11, width: 4, height: 2.5), transform: nil), rgb(1, 1, 1, 0.9))
+    static func drawEscortGlow(_ ctx: CGContext) {
+        radial(ctx, [rgb(1.0, 0.82, 0.25, 0.9), rgb(1.0, 0.82, 0.25, 0)], center: CGPoint(x: 22, y: 24), radius: 7)
+        for s: CGFloat in [-1, 1] {
+            radial(ctx, [rgb(1.0, 0.95, 0.5, 0.95), rgb(1.0, 0.95, 0.5, 0)], center: CGPoint(x: 22 + s * 5.2, y: 16), radius: 4)
+        }
     }
 
-    static func drawScale(_ ctx: CGContext, seed: Int) {
-        var r = SplitMix(seed: UInt64(seed + 31))
-        let w = 6 + CGFloat(r.unit()) * 6
-        let p = CGMutablePath()
-        p.move(to: CGPoint(x: 10 - w, y: 8))
-        p.addQuadCurve(to: CGPoint(x: 10 + w, y: 8), control: CGPoint(x: 10, y: 18))
-        p.addQuadCurve(to: CGPoint(x: 10 - w, y: 8), control: CGPoint(x: 10, y: 4))
-        linear(ctx, p, [rgb(0.95, 0.95, 0.95), rgb(0.5, 0.5, 0.55)], CGPoint(x: 10, y: 16), CGPoint(x: 10, y: 4))
-        stroke(ctx, p, ink, 0.7)
+    /// Flagship (180..1000 pts): Iconic Gold & Crimson Galaxian Command Cruiser
+    static func drawFlagship(_ ctx: CGContext, frame: Int) {
+        let pulse: CGFloat = frame == 0 ? 2.0 : -1.5
+        // Crimson swept-up outer battle wings
+        for s: CGFloat in [-1, 1] {
+            let outerWing = path([
+                (28 + s * 10, 34),
+                (28 + s * 25, 45 + pulse),
+                (28 + s * 26.5, 27 + pulse * 0.4),
+                (28 + s * 18, 17),
+                (28 + s * 11, 22)
+            ])
+            linear(ctx, outerWing, [rgb(1.0, 0.36, 0.28), rgb(0.86, 0.10, 0.14), rgb(0.36, 0.03, 0.06)],
+                   CGPoint(x: 28, y: 44), CGPoint(x: 28 + s * 26, y: 18), locations: [0, 0.55, 1])
+            stroke(ctx, outerWing, ink, 1.3)
+            // Gold wingtip thruster emitter
+            fill(ctx, circle(28 + s * 23, 39 + pulse * 0.8, 2.4), rgb(1.0, 0.90, 0.25))
+            // Forward attack prongs
+            let prong = path([(28 + s * 6, 17), (28 + s * 9.5, 6), (28 + s * 4.2, 9), (28 + s * 2.5, 16)])
+            linear(ctx, prong, [rgb(1.0, 0.92, 0.42), rgb(0.82, 0.50, 0.06)], CGPoint(x: 28, y: 16), CGPoint(x: 28 + s * 9, y: 6))
+            stroke(ctx, prong, ink, 1.0)
+        }
+
+        // Golden central command hull (stepped royal hull)
+        let hull = path([(28, 49), (38, 42), (42, 27), (35, 14), (21, 14), (14, 27), (18, 42)])
+        linear(ctx, hull, [rgb(1.0, 0.96, 0.58), rgb(0.98, 0.72, 0.12), rgb(0.55, 0.32, 0.04)],
+               CGPoint(x: 18, y: 48), CGPoint(x: 38, y: 15), locations: [0, 0.5, 1])
+        stroke(ctx, hull, ink, 1.5)
+
+        // Inner armor bevel plates
+        line(ctx, (18, 35), (38, 35), rgb(0.45, 0.25, 0.04, 0.45), 1.0)
+        line(ctx, (28, 47), (28, 16), rgb(0.45, 0.25, 0.04, 0.35), 1.0)
+        rivets(ctx, [(22, 41), (34, 41), (19, 28), (37, 28)], r: 1.0)
+
+        // Sapphire command bridge canopy + twin cyan viewports
+        let bridge = path([(28, 39), (33, 33), (32, 23), (28, 20), (24, 23), (23, 33)])
+        linear(ctx, bridge, [rgb(0.48, 0.92, 1.0), rgb(0.10, 0.36, 0.92), rgb(0.03, 0.12, 0.42)],
+               CGPoint(x: 24, y: 38), CGPoint(x: 32, y: 22), locations: [0, 0.5, 1])
+        stroke(ctx, bridge, ink, 1.1)
+        // Specular glass gleam
+        fill(ctx, path([(24.8, 33), (27.5, 37), (27.5, 30)]), rgb(1, 1, 1, 0.75))
+
+        // Cyan plasma emitters on lower hull
+        for s: CGFloat in [-1, 1] {
+            fill(ctx, circle(28 + s * 6.5, 22, 2.2), rgb(0.32, 0.96, 1.0))
+        }
     }
 
-    // MARK: Logo
+    static func drawFlagshipGlow(_ ctx: CGContext) {
+        radial(ctx, [rgb(0.35, 0.92, 1.0, 0.9), rgb(0.35, 0.92, 1.0, 0)], center: CGPoint(x: 28, y: 30), radius: 10)
+        for s: CGFloat in [-1, 1] {
+            radial(ctx, [rgb(1.0, 0.88, 0.25, 0.95), rgb(1.0, 0.88, 0.25, 0)], center: CGPoint(x: 28 + s * 23, y: 39), radius: 5.5)
+        }
+    }
+
+    /// Player Galaxip Starfighter: Titanium-white hull, royal blue intakes, crimson wingtip blasters, glowing ion nozzles
+    static func drawShip(_ ctx: CGContext, armed: Bool) {
+        // Twin ion engine nacelles at aft
+        for s: CGFloat in [-1, 1] {
+            let pod = rect(22 + s * 9.5 - 3.2, 3, 6.4, 12, r: 2.5)
+            linear(ctx, pod, [rgb(0.75, 0.80, 0.88), rgb(0.28, 0.32, 0.40)],
+                   CGPoint(x: 22 + s * 9.5 - 3.2, y: 0), CGPoint(x: 22 + s * 9.5 + 3.2, y: 0))
+            stroke(ctx, pod, ink, 0.9)
+            fill(ctx, rect(22 + s * 9.5 - 2.2, 1.5, 4.4, 2.5, r: 1), rgb(0.20, 0.92, 1.0))
+        }
+
+        // Crimson wingtip cannons
+        for s: CGFloat in [-1, 1] {
+            let gun = rect(22 + s * 17.5 - 1.6, 11, 3.2, 14, r: 1.2)
+            linear(ctx, gun, [rgb(1.0, 0.42, 0.36), rgb(0.75, 0.08, 0.12)],
+                   CGPoint(x: 22 + s * 17.5 - 1.6, y: 18), CGPoint(x: 22 + s * 17.5 + 1.6, y: 18))
+            stroke(ctx, gun, ink, 0.8)
+        }
+
+        // Delta wings (titanium white outer, royal blue intake stripe)
+        for s: CGFloat in [-1, 1] {
+            let wing = path([(22 + s * 4, 28), (22 + s * 18.5, 15), (22 + s * 18.5, 8), (22 + s * 5, 11)])
+            linear(ctx, wing, [rgb(0.96, 0.98, 1.0), rgb(0.68, 0.74, 0.84), rgb(0.36, 0.42, 0.54)],
+                   CGPoint(x: 22, y: 26), CGPoint(x: 22 + s * 18, y: 8), locations: [0, 0.6, 1])
+            stroke(ctx, wing, ink, 1.0)
+            // Royal-blue chevron inlay
+            let inlay = path([(22 + s * 5.5, 21), (22 + s * 15, 14.5), (22 + s * 15, 11), (22 + s * 6, 14)])
+            linear(ctx, inlay, [rgb(0.28, 0.66, 1.0), rgb(0.08, 0.24, 0.72)],
+                   CGPoint(x: 22, y: 20), CGPoint(x: 22 + s * 15, y: 11))
+        }
+
+        // Main center fuselage pointing straight up
+        let hull = path([(22, 41), (27.5, 31), (29, 17), (26.5, 6), (17.5, 6), (15, 17), (16.5, 31)])
+        linear(ctx, hull, [rgb(1.0, 1.0, 1.0), rgb(0.84, 0.88, 0.94), rgb(0.46, 0.52, 0.62)],
+               CGPoint(x: 15, y: 36), CGPoint(x: 29, y: 10), locations: [0, 0.55, 1])
+        stroke(ctx, hull, ink, 1.2)
+        // Wing/hull seam lines
+        line(ctx, (17, 19), (27, 19), rgb(0, 0, 0, 0.25), 0.7)
+        line(ctx, (18, 11), (26, 11), rgb(0, 0, 0, 0.25), 0.7)
+
+        // Glowing cyan glass canopy
+        let canopy = path([(22, 32), (25.5, 26), (25, 18), (22, 16), (19, 18), (18.5, 26)])
+        linear(ctx, canopy, [rgb(0.55, 0.96, 1.0), rgb(0.08, 0.34, 0.68)],
+               CGPoint(x: 19, y: 31), CGPoint(x: 25, y: 18))
+        stroke(ctx, canopy, ink, 0.9)
+        fill(ctx, path([(19.6, 26), (21.6, 30.5), (21.6, 22)]), rgb(1, 1, 1, 0.8))
+
+        // Armed nose laser missile tip (classic Galaxian visual cue when ready to fire!)
+        if armed {
+            let tip = path([(22, 44.5), (24.2, 38.5), (19.8, 38.5)])
+            fill(ctx, tip, rgb(1.0, 0.88, 0.18))
+            stroke(ctx, tip, rgb(1.0, 0.25, 0.18), 0.8)
+        }
+    }
+
+    static func drawShipGlow(_ ctx: CGContext) {
+        for s: CGFloat in [-1, 1] {
+            radial(ctx, [rgb(0.32, 0.94, 1.0, 1.0), rgb(0.32, 0.94, 1.0, 0)], center: CGPoint(x: 22 + s * 9.5, y: 2), radius: 5.5)
+        }
+        radial(ctx, [rgb(0.45, 0.96, 1.0, 0.85), rgb(0.45, 0.96, 1.0, 0)], center: CGPoint(x: 22, y: 24), radius: 6)
+    }
+
+    static func drawShield(_ ctx: CGContext) {
+        radial(ctx, [rgb(0.35, 0.95, 1.0, 0.0), rgb(0.35, 0.95, 1.0, 0.14), rgb(0.45, 0.98, 1.0, 0.85), rgb(0.35, 0.95, 1.0, 0.0)],
+               center: CGPoint(x: 22, y: 22), radius: 21.5, locations: [0, 0.72, 0.90, 1.0])
+    }
+
+    // MARK: PS5-Ready Space Logo
 
     static func drawLogo(_ ctx: CGContext) {
         let font = CTFontCreateWithName("AvenirNextCondensed-Heavy" as CFString, 210, nil)
@@ -508,70 +920,63 @@ enum Art {
             NSAttributedString.Key(kCTFontAttributeName as String): font,
             NSAttributedString.Key(kCTKernAttributeName as String): 18
         ])
-        let line = CTLineCreateWithAttributedString(attr)
-        let w = CTLineGetTypographicBounds(line, nil, nil, nil)
+        let ctLine = CTLineCreateWithAttributedString(attr)
+        let w = CTLineGetTypographicBounds(ctLine, nil, nil, nil)
         let origin = CGPoint(x: (1200 - CGFloat(w)) / 2 + 9, y: 66)
-        // Rising bubbles behind the letters
-        var r = SplitMix(seed: 4)
-        let bubbleLeft = max(40, origin.x - 20)
-        let bubbleSpan = min(1120 - bubbleLeft, CGFloat(w) + 40)
-        for _ in 0..<26 {
-            let x = bubbleLeft + CGFloat(r.unit()) * bubbleSpan, y = 20 + CGFloat(r.unit()) * 220, rad = 3 + CGFloat(r.unit()) * 9
-            stroke(ctx, circle(x, y, rad), rgb(0.6, 0.9, 1, 0.35), 1.5)
+
+        // Subtle star glints behind the chrome arcade title
+        var r = SplitMix(seed: 1979)
+        let spanLeft = max(40, origin.x - 30)
+        let spanW = min(1140 - spanLeft, CGFloat(w) + 60)
+        for _ in 0..<24 {
+            let x = spanLeft + CGFloat(r.unit()) * spanW
+            let y = 30 + CGFloat(r.unit()) * 200
+            let rad = 2.0 + CGFloat(r.unit()) * 3.5
+            fill(ctx, circle(x, y, rad * 0.4), rgb(1.0, 0.95, 0.75, 0.85))
+            line(ctx, (x - rad * 1.4, y), (x + rad * 1.4, y), rgb(0.75, 0.92, 1.0, 0.45), 1.0)
+            line(ctx, (x, y - rad * 1.4), (x, y + rad * 1.4), rgb(0.75, 0.92, 1.0, 0.45), 1.0)
         }
+
+        // Cosmic crimson-gold arcade drop outline
         ctx.saveGState()
         ctx.textMatrix = .identity
         ctx.setLineJoin(.round)
         ctx.setTextDrawingMode(.stroke)
         ctx.setLineWidth(18)
-        ctx.setStrokeColor(rgb(0.2, 0.7, 1, 0.3))
+        ctx.setStrokeColor(rgb(0.95, 0.22, 0.16, 0.35))
         ctx.textPosition = origin
-        CTLineDraw(line, ctx)
+        CTLineDraw(ctLine, ctx)
         ctx.setLineWidth(8)
-        ctx.setStrokeColor(rgb(0.01, 0.04, 0.08, 1))
+        ctx.setStrokeColor(rgb(0.04, 0.02, 0.10, 1.0))
         ctx.textPosition = origin
-        CTLineDraw(line, ctx)
+        CTLineDraw(ctLine, ctx)
         ctx.restoreGState()
 
+        // Chrome-to-solar-gold arcade gradient fill
         ctx.saveGState()
         ctx.textMatrix = .identity
         ctx.setTextDrawingMode(.clip)
         ctx.textPosition = origin
-        CTLineDraw(line, ctx)
+        CTLineDraw(ctLine, ctx)
         let g = CGGradient(colorsSpace: CGColorSpace(name: CGColorSpace.sRGB),
-                           colors: [rgb(0.95, 1, 1), rgb(0.5, 0.9, 1), rgb(0.1, 0.4, 0.75), rgb(0.02, 0.12, 0.3), rgb(0.3, 0.95, 0.85)] as CFArray,
-                           locations: [0, 0.35, 0.55, 0.78, 1])!
-        ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 220), end: CGPoint(x: 0, y: 66), options: [])
-        // Ripples across the letters
-        ctx.setFillColor(rgb(1, 1, 1, 0.12))
-        for k in 0..<6 {
-            let p = CGMutablePath()
-            let y = 110 + CGFloat(k) * 16
-            p.move(to: CGPoint(x: 0, y: y))
-            var x: CGFloat = 0
-            while x < 1200 {
-                p.addQuadCurve(to: CGPoint(x: x + 60, y: y), control: CGPoint(x: x + 30, y: y + 5))
-                x += 60
-            }
-            ctx.addPath(p)
-            ctx.setStrokeColor(rgb(1, 1, 1, 0.14))
-            ctx.setLineWidth(2)
-            ctx.strokePath()
-        }
+                           colors: [rgb(1.0, 0.98, 0.88), rgb(1.0, 0.84, 0.24), rgb(0.95, 0.42, 0.12), rgb(0.18, 0.45, 0.98), rgb(0.65, 0.96, 1.0)] as CFArray,
+                           locations: [0, 0.38, 0.54, 0.78, 1])!
+        ctx.drawLinearGradient(g, start: CGPoint(x: 0, y: 222), end: CGPoint(x: 0, y: 66), options: [])
         ctx.restoreGState()
 
+        // Specular bevel rim
         ctx.saveGState()
         ctx.textMatrix = .identity
         ctx.setTextDrawingMode(.stroke)
-        ctx.setLineWidth(1.6)
-        ctx.setStrokeColor(rgb(1, 1, 1, 0.7))
+        ctx.setLineWidth(1.8)
+        ctx.setStrokeColor(rgb(1, 1, 1, 0.78))
         ctx.textPosition = origin
-        CTLineDraw(line, ctx)
+        CTLineDraw(ctLine, ctx)
         ctx.restoreGState()
     }
 }
 
-/// Tiny deterministic generator for art.
+/// Tiny deterministic PRNG for procedural art.
 struct SplitMix {
     var state: UInt64
     init(seed: UInt64) { state = seed &* 0x9E37_79B9_7F4A_7C15 &+ 1 }

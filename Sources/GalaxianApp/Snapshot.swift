@@ -50,7 +50,7 @@ enum Snapshot {
         scene.debugAdvanceTitle(8)
         shoot("01_title_scores")
 
-        // First dive: the school sways while the diver fires up into it
+        // First dive: the alien swarm sways while the Galaxip fires up into it
         scene.startGame()
         var pi = PlayerInput()
         pi.fire = true
@@ -58,20 +58,20 @@ enum Snapshot {
         scene.debugPump(input: pi, seconds: 4.0)
         shoot("02_dive1")
 
-        // A matriarch squadron peels off towards the diver
+        // A Flagship squadron peels off towards the Galaxip
         let e = scene.engine
         _ = e.launchTestMatriarchSquadron(at: Vec2(330, 300))
         pi.dx = -0.3
         scene.debugPump(input: pi, seconds: 0.8)
         shoot("03_squadron")
-        scene.debugPump(input: pi, seconds: 1.6)
-        shoot("04_combat")
-
         scene.displayMode = .crt
         shoot("10_crt")
         scene.displayMode = .micro
         shoot("11_micro")
         scene.displayMode = .modern
+
+        scene.debugPump(input: pi, seconds: 1.6)
+        shoot("04_combat")
         scene.debugPause()
         shoot("12_pause")
     }

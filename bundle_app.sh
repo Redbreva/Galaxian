@@ -21,8 +21,8 @@ if [[ ! -x "$BIN_PATH" ]]; then
 fi
 
 APP_NAME="Galaxian.app"
-VERSION="1.1.0"
-BUILD_NUM="2"
+VERSION="1.2.0"
+BUILD_NUM="3"
 
 WORK="$(mktemp -d)"
 APP="$WORK/$APP_NAME"
@@ -32,7 +32,7 @@ cp "$BIN_PATH" "$APP/Contents/MacOS/GalaxianApp"
 chmod +x "$APP/Contents/MacOS/GalaxianApp"
 
 mkdir -p assets
-if [[ ! -f "assets/AppIcon.png" ]]; then
+if [[ ! -f "assets/AppIcon.png" || "Sources/GalaxianApp/IconRenderer.swift" -nt "assets/AppIcon.png" || "Sources/GalaxianApp/Art.swift" -nt "assets/AppIcon.png" ]]; then
     "$BIN_PATH" --icon "assets/AppIcon.png"
 fi
 
@@ -76,7 +76,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
     <key>NSHighResolutionCapable</key>
     <true/>
     <key>NSHumanReadableCopyright</key>
-    <string>An original deep-sea formation shooter in the classic 8-bit style.</string>
+    <string>Classic arcade space formation shooter for macOS.</string>
     <key>GCSupportedGameControllers</key>
     <array>
         <dict>

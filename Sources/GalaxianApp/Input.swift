@@ -183,7 +183,7 @@ final class InputManager {
         if let pad = controller?.extendedGamepad {
             var used = false
             var x = Double(pad.leftThumbstick.xAxis.value)
-            if abs(x) < 0.15 { x = 0 } else { used = true }
+            if abs(x) < 0.22 { x = 0 } else { used = true }
             if pad.dpad.left.isPressed { x = -1; used = true }
             if pad.dpad.right.isPressed { x = 1; used = true }
             if used { s.dx = x; s.pointer = nil }

@@ -51,20 +51,20 @@ float ridge(float2 p) {
     return 1.0 - abs(n * 2.0 - 1.0);
 }
 
-// ---------------------------------------------------------------- the abyss (side view, looking along the trench)
+// ---------------------------------------------------------------- deep-space starfield & cosmic nebula backdrop
 
 struct TerrainU {
     float4 cam;        // xy centre, zw view size in world units
-    float4 params;     // x time, y depth (0 = shallow, 1 = deepest), z world units per pixel, w seed
-    float4 level;      // xy arena size, z unused, w unused
-    float4 rockA;      // water colour near the surface
-    float4 rockB;      // water colour in the deep
-    float4 rockC;      // bioluminescent tint (marine snow, spires)
+    float4 params;     // x time, y depth/intensity (0..1), z world units per pixel, w sectorIndex
+    float4 level;      // xy arena size, z displayMode (0=modern,1=crt,2=micro), w unused
+    float4 rockA;      // nebula upper tint
+    float4 rockB;      // deep void tint
+    float4 rockC;      // accent nebula / rim glow tint
     float4 edge;       // arena rail colour
-    float4 skyTop;     // light-shaft colour
+    float4 skyTop;     // secondary nebula / planet limb highlight
     float4 skyBottom;
     float4 cave;       // side panel colour
-    float4 planet;
+    float4 planet;     // xyz = planet centre x, y, radius
     float4 lightPos[6];
     float4 lightCol[6];
 };
@@ -75,82 +75,73 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
                                 sampler s [[sampler(0)]]) {
     float2 w = float2(u.cam.x + (in.uv.x - 0.5) * u.cam.z, u.cam.y + (0.5 - in.uv.y) * u.cam.w);
     float t = u.params.x;
-    float depth = u.params.y;
+    float sectorScale = u.params.y;
     float2 arena = u.level.xy;
+    int mode = int(u.level.z + 0.5);
     float sy = clamp(w.y / arena.y, 0.0, 1.0);
 
-    // Water: lighter towards the surface above, near-black below; deeper stages darken it all.
-    float3 col = mix(u.rockB.rgb, u.rockA.rgb, pow(sy, 1.6) * (1.0 - 0.6 * depth));
+    float3 col;
+    if (mode >= 1) {
+        // Authentic 1979/1982 Galaxian pure jet-black space void
+        col = float3(0.0);
+    } else {
+        // PS5-ready deep-space vista: void gradient + drifting cosmic nebula + distant planet limb
+        col = mix(u.rockB.rgb, u.rockA.rgb, pow(sy, 1.35) * 0.55);
 
-    // Light shafts slanting down from the surface, gently swaying
-    float shaftX = w.x + (arena.y - w.y) * 0.35;
-    float shafts = 0.0;
-    for (int k = 0; k < 3; k++) {
-        float f = 0.006 + float(k) * 0.004;
-        shafts += smoothstep(0.62, 0.95, vnoise(float2(shaftX * f + t * (0.03 + 0.01 * float(k)), float(k) * 7.0)));
-    }
-    col += u.skyTop.rgb * shafts * 0.12 * pow(sy, 2.0) * (1.0 - 0.7 * depth);
+        float neb1 = fbm(float2(w.x * 0.0028 + t * 0.004, w.y * 0.0028 + t * 0.012));
+        float neb2 = fbm(float2(w.x * 0.0052 - t * 0.003 + 7.1, w.y * 0.0048 + t * 0.020));
+        float nebula = smoothstep(0.42, 0.85, neb1 * 0.65 + neb2 * 0.35);
+        col += u.rockC.rgb * nebula * (0.14 + 0.08 * sectorScale);
+        col += u.skyTop.rgb * smoothstep(0.55, 0.92, neb2) * 0.08;
 
-    // Caustic shimmer near the top
-    float caus = ridge(w * 0.03 + float2(t * 0.15, t * 0.1)) * ridge(w * 0.045 - float2(t * 0.1, 0.0));
-    col += u.skyTop.rgb * smoothstep(0.75, 1.0, caus) * 0.08 * smoothstep(0.75, 1.0, sy) * (1.0 - depth);
+        // Subtle curved distant horizon planet in the far lower deep
+        float2 pCenter = float2(arena.x * 0.68, -320.0);
+        float pRadius = 460.0;
+        float pd = length(w - pCenter);
+        if (pd < pRadius) {
+            float rim = smoothstep(pRadius - 26.0, pRadius, pd);
+            float shadow = smoothstep(arena.x * 0.2, arena.x * 0.95, w.x);
+            float3 planetCol = mix(u.rockB.rgb * 0.6, u.skyTop.rgb * 0.22, rim) * (0.25 + 0.75 * shadow);
+            col = mix(col, planetCol, 0.75);
+        } else {
+            float atmo = exp(-(pd - pRadius) * 0.045) * smoothstep(arena.x * 0.15, arena.x * 0.95, w.x);
+            col += u.rockC.rgb * atmo * 0.18;
+        }
 
-    // Distant rock spires and kelp rising from the trench floor (parallax silhouettes)
-    float spire = 90.0 + 220.0 * pow(fbm(float2(w.x * 0.004, 3.0)), 1.8) + 30.0 * vnoise(float2(w.x * 0.05, 1.0));
-    if (w.y < spire) {
-        float3 rock = mix(u.rockB.rgb * 0.5, u.rockC.rgb * 0.12, fbm(w * 0.02));
-        float rim = smoothstep(spire - 4.0, spire, w.y);
-        col = mix(col, rock + u.rockC.rgb * rim * 0.25, 0.85);
-    }
-    float kelpX = fract(w.x / 70.0 + 0.3 * sin(w.y * 0.01 + t * 0.4)) - 0.5;
-    float kelpH = 160.0 + 140.0 * hash21(float2(floor(w.x / 70.0), 2.0));
-    float kelp = smoothstep(0.06, 0.0, abs(kelpX)) * step(w.y, kelpH) * step(0.5, hash21(float2(floor(w.x / 70.0), 9.0)));
-    col = mix(col, u.rockB.rgb * 0.35 + u.rockC.rgb * 0.05, kelp * 0.7);
+        // Distant micro-starfield pinpoints
+        for (int L = 0; L < 2; L++) {
+            float sc = L == 0 ? 22.0 : 13.0;
+            float2 p = float2(w.x, w.y + t * (L == 0 ? 12.0 : 28.0)) / sc;
+            float2 cell = floor(p);
+            float h = hash21(cell + float(L) * 19.0);
+            if (h < (L == 0 ? 0.045 : 0.025)) {
+                float2 o = float2(hash21(cell + 4.0), hash21(cell + 9.0)) * 0.8 + 0.1;
+                float d = length(fract(p) - o);
+                float tw = 0.55 + 0.45 * sin(t * (1.2 + h * 8.0) + h * 30.0);
+                col += mix(float3(0.85, 0.92, 1.0), u.rockC.rgb, 0.35) * smoothstep(0.09, 0.0, d) * tw * (L == 0 ? 0.32 : 0.55);
+            }
+        }
 
-    // Marine snow drifting down, catching the light
-    for (int L = 0; L < 2; L++) {
-        float sc = L == 0 ? 16.0 : 9.0;
-        float2 p = float2(w.x + sin(w.y * 0.02 + float(L)) * 6.0, w.y + t * (L == 0 ? 10.0 : 22.0)) / sc;
-        float2 cell = floor(p);
-        float h = hash21(cell + float(L) * 13.0);
-        if (h < (L == 0 ? 0.05 : 0.025)) {
-            float2 o = float2(hash21(cell + 4.0), hash21(cell + 9.0)) * 0.8 + 0.1;
-            float d = length(fract(p) - o);
-            float tw = 0.6 + 0.4 * sin(t * (1.0 + h * 9.0) + h * 30.0);
-            col += mix(float3(0.7, 0.8, 0.85), u.rockC.rgb, 0.5) * smoothstep(0.1, 0.0, d) * tw * (L == 0 ? 0.35 : 0.7);
+        // Combat illumination scattering subtly across space haze
+        for (int i = 0; i < 6; i++) {
+            float4 lp = u.lightPos[i];
+            if (lp.w <= 0.0) { continue; }
+            float dist = length(lp.xy - w);
+            if (dist > lp.z) { continue; }
+            float att = 1.0 - dist / lp.z;
+            col += u.lightCol[i].rgb * lp.w * att * att * 0.14;
         }
     }
 
-    // Rising bubble columns
-    float2 bp = float2(w.x / 30.0, (w.y - t * 60.0) / 30.0);
-    float2 bc = floor(bp);
-    float bh = hash21(bc + 77.0);
-    if (bh < 0.035) {
-        float2 o = float2(0.5 + 0.2 * sin(t * 3.0 + bh * 40.0), hash21(bc + 5.0));
-        float d = length(fract(bp) - o);
-        float ring = smoothstep(0.1, 0.07, d) * smoothstep(0.03, 0.07, d);
-        col += float3(0.6, 0.85, 1.0) * ring * 0.5;
-    }
-
-    // Light from shots, bursts and the diver's lamp scattering in the water
-    for (int i = 0; i < 6; i++) {
-        float4 lp = u.lightPos[i];
-        if (lp.w <= 0.0) { continue; }
-        float dist = length(lp.xy - w);
-        if (dist > lp.z) { continue; }
-        float att = 1.0 - dist / lp.z;
-        col += u.lightCol[i].rgb * lp.w * att * att * 0.18;
-    }
-
-    // Side panels outside the arena with a thin, crisp rail
+    // Side panels outside the arena with a crisp illuminated border rail
     float outside = max(max(-w.x, w.x - arena.x), max(-w.y, w.y - arena.y));
     if (outside > 0.0) {
-        float3 panel = u.cave.rgb * (0.8 + 0.2 * fbm(w * 0.02));
+        float3 panel = u.cave.rgb * (0.85 + 0.15 * fbm(w * 0.02));
         float2 g = fract(w / 36.0);
-        panel += u.edge.rgb * 0.04 * (step(g.x, 0.03) + step(g.y, 0.03));
-        col = mix(col * 0.2, panel, smoothstep(0.0, 6.0, outside));
+        panel += u.edge.rgb * 0.045 * (step(g.x, 0.03) + step(g.y, 0.03));
+        col = mix(col * 0.25, panel, smoothstep(0.0, 5.0, outside));
     }
-    float rail = exp(-abs(outside) / 1.2) * 0.75 + exp(-abs(outside) / 6.0) * 0.04;
+    float rail = exp(-abs(outside) / 1.1) * 0.78 + (mode == 0 ? exp(-abs(outside) / 6.0) * 0.04 : 0.0);
     col += u.edge.rgb * rail;
     return float4(col, 1.0);
 }
@@ -258,18 +249,17 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
     float t = u.a.z;
 
     if (mode == 1) {
-        // Arcade CRT: barrel curve
+        // Arcade CRT: gentle barrel curvature
         float2 cc = uv * 2.0 - 1.0;
-        cc *= 1.0 + dot(cc, cc) * float2(0.035, 0.05);
+        cc *= 1.0 + dot(cc, cc) * float2(0.028, 0.04);
         uv = cc * 0.5 + 0.5;
         if (uv.x < 0.0 || uv.x > 1.0 || uv.y < 0.0 || uv.y > 1.0) { return float4(0, 0, 0, 1); }
     }
 
-    float2 suv = uv;
     if (mode == 2) {
-        // Micro mode: chunky wide pixels like an 8-colour home computer screen.
-        float2 grid = float2(320.0, 256.0);
-        suv = (floor(uv * grid) + 0.5) / grid;
+        // BBC Micro: crisp un-dithered 8-bit colors straight from pixel-exact sprites & jet-black space
+        float3 c = scene.sample(s, uv).rgb + u.flash.rgb;
+        return float4(clamp(c, 0.0, 1.0) * u.a.w, 1.0);
     }
 
     float3 col;
@@ -280,39 +270,26 @@ fragment float4 compositeFragment(FSOut in [[stage_in]],
         col.g = scene.sample(s, uv).g;
         col.b = scene.sample(s, uv + dir * ca).b;
     } else {
-        col = scene.sample(s, suv).rgb;
+        col = scene.sample(s, uv).rgb;
     }
-    float3 bl = bloom.sample(s, suv).rgb;
+    float3 bl = bloom.sample(s, uv).rgb;
     col += bl * u.a.y;
     col += u.flash.rgb;
 
-    if (mode == 2) {
-        col = aces(col * 1.2);
-        // Ordered dither down to the eight primary colours.
-        int2 pp = int2(floor(uv * float2(320.0, 256.0)));
-        const float bayer[16] = { 0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5 };
-        float th = (bayer[(pp.y & 3) * 4 + (pp.x & 3)] + 0.5) / 16.0;
-        float3 sat = clamp(col + (col - dot(col, float3(0.333))) * 0.6, 0.0, 1.0);
-        col = step(float3(0.5 + (th - 0.5) * 0.45), pow(sat, float3(0.8)));
-        col *= u.a.w;
-        return float4(col, 1.0);
-    }
-
     col = aces(col * 1.05);
-    // Vignette
     float2 v = uv - 0.5;
-    col *= 1.0 - dot(v, v) * (mode == 1 ? 0.9 : 0.55);
+    col *= 1.0 - dot(v, v) * (mode == 1 ? 0.85 : 0.45);
 
     if (mode == 1) {
         float line = sin(uv.y * res.y * 3.14159 / 3.0) * 0.5 + 0.5;
-        col *= 0.72 + 0.28 * line;
+        col *= 0.74 + 0.26 * line;
         int m = int(floor(in.position.x)) % 3;
-        float3 mask = m == 0 ? float3(1.0, 0.82, 0.82) : (m == 1 ? float3(0.82, 1.0, 0.82) : float3(0.82, 0.82, 1.0));
-        col *= mask * 1.12;
+        float3 mask = m == 0 ? float3(1.0, 0.84, 0.84) : (m == 1 ? float3(0.84, 1.0, 0.84) : float3(0.84, 0.84, 1.0));
+        col *= mask * 1.15;
     } else {
-        // Fine film grain
+        // Subtle fine film grain
         float gr = hash21(in.position.xy + fract(t) * 91.0) - 0.5;
-        col += gr * 0.018;
+        col += gr * 0.012;
     }
     col *= u.a.w;
     return float4(col, 1.0);

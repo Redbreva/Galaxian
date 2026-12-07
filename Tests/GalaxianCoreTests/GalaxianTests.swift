@@ -229,4 +229,76 @@ final class GalaxianTests: XCTestCase {
         XCTAssertEqual(reloaded.entries[0].initials, "BBB")
         XCTAssertEqual(reloaded.topScore, 31_000)
     }
+
+    func testRespawnWaitsForLowDiversAndGrantsInvulnerability() {
+        let (store, dir) = makeTempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let engine = GameEngine(highScoreStore: store)
+        engine.clearForTesting()
+        engine.setLivesForTesting(3)
+        engine.setPlayerX(336)
+
+        // Keep an enemy in formation plus a diving alien right near bottom danger zone
+        engine.spawnTestCreature(rank: .glassfin, col: 0, row: 4, state: .inFormation)
+        engine.spawnTestCreature(rank: .barbjaw, col: 5, row: 1, state: .diving, pos: Vec2(336, 480))
+        engine.spawnTestEnemyShot(pos: Vec2(336, Playfield.playerY - 2))
+        engine.update(dt: 1.0 / 120.0)
+
+        guard case .playerHit = engine.phase else {
+            return XCTFail("Expected .playerHit on enemy shot collision")
+        }
+        // Shots are cleared immediately upon hit
+        XCTAssertTrue(engine.enemyShots.isEmpty)
+
+        // Advance past standard 1.35s death timer while diver is still clearing the lower half -> stays in .playerHit briefly, then respawns safely
+        for _ in 0..<240 {
+            engine.update(dt: 1.0 / 60.0)
+            if case .playing = engine.phase { break }
+        }
+        XCTAssertEqual(engine.phase, .playing)
+        XCTAssertEqual(engine.lives, 2)
+        XCTAssertGreaterThan(engine.respawnInvulnerabilityTimer, 1.5, "Respawn must grant spawn invulnerability")
+
+        // Spawning an enemy shot AND a diving alien directly on the respawned ship during invulnerability must NOT kill the player
+        engine.spawnTestEnemyShot(pos: Vec2(engine.playerX, Playfield.playerY - 2))
+        engine.spawnTestCreature(rank: .glassfin, col: 4, row: 3, state: .diving, pos: Vec2(engine.playerX, Playfield.playerY - 2))
+        engine.update(dt: 1.0 / 60.0)
+
+        XCTAssertEqual(engine.phase, .playing, "Player must not die immediately on respawn while invulnerable")
+        XCTAssertEqual(engine.lives, 2)
+        XCTAssertTrue(engine.enemyShots.isEmpty, "Shield should absorb nearby enemy shots during spawn invulnerability")
+    }
+
+    func testPostRespawnInvulnerabilityExpiresCleanly() {
+        let (store, dir) = makeTempStore()
+        defer { try? FileManager.default.removeItem(at: dir) }
+
+        let engine = GameEngine(highScoreStore: store)
+        engine.clearForTesting()
+        engine.setLivesForTesting(3)
+        engine.setPlayerX(336)
+        engine.spawnTestCreature(rank: .glassfin, col: 0, row: 4, state: .inFormation)
+        engine.spawnTestEnemyShot(pos: Vec2(336, Playfield.playerY - 2))
+        engine.update(dt: 1.0 / 120.0)
+
+        // Advance to respawn
+        for _ in 0..<120 {
+            engine.update(dt: 1.0 / 60.0)
+            if case .playing = engine.phase { break }
+        }
+        XCTAssertGreaterThan(engine.respawnInvulnerabilityTimer, 2.0)
+
+        // Burn off the 2.5s invulnerability window
+        for _ in 0..<180 {
+            engine.update(dt: 1.0 / 60.0)
+        }
+        XCTAssertEqual(engine.respawnInvulnerabilityTimer, 0.0, accuracy: 0.001)
+
+        engine.spawnTestEnemyShot(pos: Vec2(engine.playerX, Playfield.playerY - 2))
+        engine.update(dt: 1.0 / 60.0)
+        guard case .playerHit = engine.phase else {
+            return XCTFail("Expected .playerHit once respawn invulnerability expires")
+        }
+    }
 }

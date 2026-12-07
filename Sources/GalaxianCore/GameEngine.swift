@@ -21,6 +21,7 @@ public final class GameEngine {
     public private(set) var formationOffsetX: Double = 0
     private var formationDir: Double = 1.0
     public private(set) var enemyFireFreezeTimer: Double = 0
+    public private(set) var respawnInvulnerabilityTimer: Double = 0
     public private(set) var screenShake: Double = 0
     public private(set) var extraLifeFlashTimer: Double = 0
     public var isPaused: Bool = false
@@ -28,6 +29,7 @@ public final class GameEngine {
     public let highScoreStore: HighScoreStore
 
     private var diveLaunchTimer: Double = 1.5
+    private var playerHitWaitElapsed: Double = 0
     private var nextCreatureId: Int = 1
     private var nextSquadronId: Int = 1
     private var nextShotId: Int = 1
@@ -77,6 +79,8 @@ public final class GameEngine {
         screenShake = 0
         extraLifeFlashTimer = 0
         enemyFireFreezeTimer = 0
+        respawnInvulnerabilityTimer = 0
+        playerHitWaitElapsed = 0
         playerX = Playfield.width * 0.5
         clearCombatEntities()
         buildFormation()
@@ -87,6 +91,8 @@ public final class GameEngine {
 
     public func returnToTitle() {
         isPaused = false
+        respawnInvulnerabilityTimer = 0
+        playerHitWaitElapsed = 0
         clearCombatEntities()
         stage = 1
         buildFormation()
@@ -180,6 +186,7 @@ public final class GameEngine {
         screenShake = max(0, screenShake - dt * 26.0)
         extraLifeFlashTimer = max(0, extraLifeFlashTimer - dt)
         enemyFireFreezeTimer = max(0, enemyFireFreezeTimer - dt)
+        respawnInvulnerabilityTimer = max(0, respawnInvulnerabilityTimer - dt)
         updateExplosions(dt: dt)
         updateFloatingScores(dt: dt)
         updateSparks(dt: dt)
@@ -218,15 +225,25 @@ public final class GameEngine {
         case .playerHit(var timer):
             updateFormationSway(dt: dt)
             updateCreatures(dt: dt)
-            updateEnemyShots(dt: dt)
+            enemyShots.removeAll()
+            playerHitWaitElapsed += dt
             timer -= dt
-            if timer <= 0 {
+            let lowDiver = creatures.contains(where: { $0.state == .diving && $0.pos.y > 420.0 })
+            let readyToRespawn = timer <= 0 && (lives <= 1 || !lowDiver || playerHitWaitElapsed >= 2.8)
+            if readyToRespawn {
+                for idx in creatures.indices where creatures[idx].state == .diving && creatures[idx].pos.y > 420.0 {
+                    creatures[idx].state = .returning
+                    creatures[idx].squadronId = nil
+                    creatures[idx].escortOffsetX = 0
+                }
                 lives -= 1
                 if lives > 0 {
                     playerX = Playfield.width * 0.5
                     playerShot = nil
                     enemyShots.removeAll()
-                    // Wait until diving creatures finish or snap returning ones smoothly; keep active flow crisp
+                    respawnInvulnerabilityTimer = 2.5
+                    enemyFireFreezeTimer = max(enemyFireFreezeTimer, 1.0)
+                    diveLaunchTimer = max(diveLaunchTimer, 1.2)
                     phase = .playing
                 } else {
                     if highScoreStore.qualifies(score: score) {
@@ -236,7 +253,7 @@ public final class GameEngine {
                     }
                 }
             } else {
-                phase = .playerHit(timer: timer)
+                phase = .playerHit(timer: max(0, timer))
             }
 
         case .stageClear(var timer):
@@ -268,6 +285,8 @@ public final class GameEngine {
         lives = 3
         bonusShipAwarded = false
         enemyFireFreezeTimer = 0
+        respawnInvulnerabilityTimer = 0
+        playerHitWaitElapsed = 0
         formationOffsetX = 0
         diveLaunchTimer = 999
         playerX = Playfield.width * 0.5
@@ -515,7 +534,8 @@ public final class GameEngine {
                 // Past bottom edge -> loop to top
                 if creatures[idx].pos.y > Playfield.height + 24.0 {
                     creatures[idx].pos.y = -24.0
-                    if creatures.count <= 5 {
+                    let isPlayerHitPhase: Bool = { if case .playerHit = phase { return true }; return false }()
+                    if creatures.count <= 5 && !isPlayerHitPhase {
                         // Final frenzy: continue diving immediately!
                         creatures[idx].pos.x = min(Playfield.width - 40, max(40, creatures[idx].pos.x))
                         creatures[idx].shotsRemaining = min(2, 1 + stage / 3)
@@ -666,14 +686,27 @@ public final class GameEngine {
             }
         }
 
-        // 2. Enemy Shots vs Diver
+        // 2. Enemy Shots vs Player
         let playerCenter = Vec2(playerX, Playfield.playerY)
+        if respawnInvulnerabilityTimer > 0 {
+            for idx in enemyShots.indices.reversed() where enemyShots[idx].pos.distance(to: playerCenter) < 22.0 {
+                let p = enemyShots[idx].pos
+                enemyShots.remove(at: idx)
+                for _ in 0..<5 {
+                    let a = Double.random(in: 0...(2.0 * .pi))
+                    let spd = Double.random(in: 45...115)
+                    sparks.append(SparkParticle(pos: p, vel: Vec2(cos(a) * spd, sin(a) * spd), lifetime: 0.22, color: ColorRGBA(hex: 0x38F0FF), size: 2.2))
+                }
+            }
+            return
+        }
+
         if enemyShots.contains(where: { $0.pos.distance(to: playerCenter) < 15.0 }) {
             triggerPlayerDeath()
             return
         }
 
-        // 3. Diving Creatures vs Diver
+        // 3. Diving Aliens vs Player
         if let hitIdx = creatures.firstIndex(where: { $0.state != .inFormation && $0.pos.distance(to: playerCenter) < 20.0 }) {
             let creature = creatures[hitIdx]
             creatures.remove(at: hitIdx)
@@ -750,6 +783,9 @@ public final class GameEngine {
         spawnExplosion(at: playerPos, primary: ColorRGBA.white, secondary: ColorRGBA(hex: 0xFF3344), isPlayer: true)
         screenShake = 12.0
         playerShot = nil
+        enemyShots.removeAll()
+        enemyFireFreezeTimer = max(enemyFireFreezeTimer, 2.5)
+        playerHitWaitElapsed = 0
         phase = .playerHit(timer: 1.35)
     }
 
