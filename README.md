@@ -1,31 +1,59 @@
-# Galaxian — v1.2
+# Galaxian — v1.3
 
 Inspired by the arcade classic and BBC Model B *Galaxians*, restored as a deep-space formation shooter for macOS in the spirit of the 8-bit home-micro and coin-op shooters of the early 1980s and built to modern standards: Retina Metal rendering with HDR bloom, a deep-space cosmic nebula and planetary horizon, particle effects, haptics and full controller support.
 
 Pilot the Galaxip starfighter across deep space while an alien swarm of 38 spacecraft sways above you. Aliens peel away one by one, and in escorted Flagship packs, to dive at you. Every wave you clear advances deeper through the galaxy.
 
+The game is played in a fixed 4:3 picture over a strip of twelve red BBC Micro function keys, in sharp
+**Hi-Res** or as a **BBC Micro** picture.
+
 ## Gallery
 
-| Title screen (Modern HD) | Wave 1 — Orion Sector (Modern HD) |
+| Title page | Wave 1 — Orion Sector (Hi-Res) |
 |---|---|
-| ![Title screen (Modern HD)](docs/00_title.png) | ![Wave 1 — Orion Sector (Modern HD)](docs/02_dive1.png) |
-| Arcade CRT mode (8-bit sprites) | BBC Micro mode (8-bit sprites) |
-| ![Arcade CRT mode (8-bit sprites)](docs/10_crt.png) | ![BBC Micro mode (8-bit sprites)](docs/11_micro.png) |
+| ![Title page](docs/00_title.png) | ![Wave 1 — Orion Sector (Hi-Res)](docs/02_dive1.png) |
+| **BBC Micro title page** | **Scoring (F7)** |
+| ![BBC Micro title page](docs/10_title_micro.png) | ![Scoring (F7)](docs/05_scoring.png) |
+| **A Flagship squadron dives (Hi-Res)** | **The same moment on the BBC Micro** |
+| ![A Flagship squadron dives (Hi-Res)](docs/03_squadron.png) | ![The same moment on the BBC Micro](docs/11_micro.png) |
 
 ## Downloads
 
 | Release | What | Files |
 |---|---|---|
-| **v1.2** | Current version (deep-space restoration) | `Galaxian-v1.2-macOS-arm64.dmg`, `Galaxian-v1.2-macOS-arm64.zip` |
+| **v1.3** | Current version (this code): the BBC frame and function-key strip | `Galaxian-v1.3-macOS-arm64.dmg`, `Galaxian-v1.3-macOS-arm64.zip` |
+| **v1.2** | Deep-space restoration | `Galaxian-v1.2-macOS-arm64.dmg`, `Galaxian-v1.2-macOS-arm64.zip` |
 | **v1.1** | Deep-sea edition | `Galaxian-v1.1-macOS-arm64.dmg`, `Galaxian-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Galaxian-v1.0-macOS-arm64.dmg`, `Galaxian-v1.0-macOS-arm64.zip` |
 
-1. Download `Galaxian-v1.2-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Galaxian-v1.3-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Galaxian** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
+
+## What's New in v1.3
+
+- **The BBC frame**: a fixed 4:3 picture (1024 × 768) over a strip of twelve red BBC function keys. The window is
+  1024 × 832 and keeps its shape when resized, with black bars round it. The side panels, the grid and the in-game
+  menus have gone.
+- **Score line and lives**: SCORE, HIGH and WAVE along the top of the picture, spare Galaxips along the bottom left
+  (and the sector's name bottom right in Hi-Res).
+- **Function keys**: **F1** Play / Resume, **F2** Pause, **F3** Sound, **F4** Music, **F5** High scores, **F6** Controls,
+  **F7** Scoring, **F8** Control, **F10** Full screen, **F11** Title, **F12** Hi-Res on/off. Keys that can't be used are
+  dimmed; a key that is on is blue. Click them on the strip or press them on the keyboard.
+- **F8 chooses the control: KEYS, MOUSE or JOYSTICK**. Keyboard only to start with; the choice is remembered. Change it on
+  the title page or when paused. The mouse and a controller only play when chosen.
+- **The pointer always stays visible**, and a click never starts a game: Space, Return or F1 do.
+- **A new title page** (logo, PRESS SPACE OR F1 TO PLAY, the top three scores), **High scores**, **Controls** and **Scoring**
+  pages on F5, F6 and F7, and a plain **PAUSED** screen.
+- **A period BBC Micro title**: in the BBC Micro picture the title page has a blocky yellow-and-red GALAXIAN built from
+  8 × 8 character cells in MODE 2 colours, with its text in the BBC font.
+- **Two pictures, not three**: the Arcade CRT mode has gone; F12 switches between Hi-Res and the BBC Micro picture.
+- **Fixed**: page backgrounds are solid (rectangles no longer fade at their edges), and the streaks behind the title logo
+  have gone.
+- **Smaller screenshots** in this README and the user guide.
 
 ## Key Features
 
@@ -44,27 +72,43 @@ Pilot the Galaxip starfighter across deep space while an alien swarm of 38 space
   **Vega Nebula**, **Cygnus Drift** and **Andromeda Rift**. An extra Galaxip arrives at 8,000 points.
 - **Safe Respawn**: losing a life clears active enemy projectiles, waits for any low diving aliens to clear or peel back into
   formation, and grants a temporary respawn shield so you are never regenerated directly under an unavoidable hit.
-- **Renderer** (Metal, everything drawn in code):
-  - Deep-space cosmic nebula, distant planetary horizon and multi-layer scrolling starfield in **Modern HD**.
+- **Renderer** (Metal, everything drawn in code, in a fixed **4:3 picture** over the function-key strip):
+  - Deep-space cosmic nebula, distant planetary horizon and multi-layer scrolling starfield in **Hi-Res**.
   - Thruster exhaust, laser bolts, alien glows and metallic debris bursts all light the scene.
   - HDR bloom with ACES tone mapping.
-  - Three display modes (`G`): **Modern HD**, **Arcade CRT** (authentic 8-bit pixel sprites with CRT scanlines, phosphor grille
-    and screen curvature) and **BBC Micro** (authentic crisp 8-bit pixel sprites on jet-black space).
-- **Art**: authentic 16×16 8-bit space sprites for **BBC Micro** and **Arcade CRT**, alongside multi-layered Hi-Res space artwork
-  for **Modern HD**, each with a two-frame animation cycle and directional banking during dives.
+  - Two pictures (`F12`): **Hi-Res**, and **BBC Micro** (authentic crisp 8-bit pixel sprites on jet-black space, the BBC
+    font and a blocky MODE 2 title).
+- **Art**: authentic 16×16 8-bit space sprites for **BBC Micro**, alongside multi-layered Hi-Res space artwork, each with a
+  two-frame animation cycle and directional banking during dives.
 - **Sound**: a real-time synthesiser (warm filtered triangle, sine, square waves and LFSR noise) with reverb. It plays
   lower-pitched, warmer title and game-over themes, low diving swoop hums, crisp laser fire and space explosions.
-- **High scores**: top 8 with initials, saved to `~/Library/Application Support/Galaxian/highscores.json`.
+- **High scores**: top 8 with initials, on the title page (top three) and the F5 page, saved to `~/Library/Application Support/Galaxian/highscores.json`.
 
 ## Controls
 
-| Action | Keyboard | Mouse / trackpad | DualSense | Xbox |
+The game starts with the keyboard only. **F8** (on the title page or when paused) chooses **KEYS**, **MOUSE** or
+**JOYSTICK**; the choice is remembered between runs, and the mouse and the controller only play when chosen.
+
+| Action | Keyboard | Mouse / trackpad (F8 MOUSE) | DualSense (F8 JOYSTICK) | Xbox (F8 JOYSTICK) |
 |---|---|---|---|---|
 | Move | `←` / `→` or `A` / `D` (`Shift` for fine moves) | The Galaxip follows the pointer | Left stick or D-pad | Left stick or D-pad |
 | Fire (hold to repeat) | `Space`, `Z`, `J`, `↑` or `Return` | Click (or Force Click) | `✕`, `□`, `R2`, `R1` or `L2` | `A`, `X`, `RT`, `RB` or `LT` |
-| Pause | `Esc` or `P` | | Options | Menu |
+| Pause | `F2`, `Esc` or `P` | | Options | Menu |
 
-One laser bolt can be in flight at a time. Also: `M` mute, `G` display mode, `F` (or `⌃⌘F`) full screen.
+One laser bolt can be in flight at a time. Space, Return or F1 start a game; a click never does.
+
+The function keys (press them, or click them on the strip):
+
+| Key | What | Key | What |
+|---|---|---|---|
+| `F1` | Play (Resume when paused) | `F7` | Scoring page (title page) |
+| `F2` | Pause | `F8` | Control: KEYS / MOUSE / JOYSTICK (title page or paused) |
+| `F3` | Sound on/off | `F9` | Not used |
+| `F4` | Music on/off | `F10` | Full screen (also `⌃⌘F`) |
+| `F5` | High scores page (title page) | `F11` | Back to the title page |
+| `F6` | Controls page (title page) | `F12` | Hi-Res on/off (off is the BBC Micro picture) |
+
+Keys that can't be used are dimmed; a key that is on is blue.
 
 ## User Guide
 
@@ -99,7 +143,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/`):
 
 ```zsh
-./package_release.sh 1.2
+./package_release.sh 1.3
 ```
 
 ## Project Structure
@@ -107,9 +151,10 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/
 | Path | What |
 |---|---|
 | `Sources/GalaxianCore/GameEngine.swift` | Alien swarm, sway, dives and squadrons, shots, respawn safety, scoring, waves |
-| `Sources/GalaxianApp/Renderer.swift`, `Shaders.swift` | Metal pipeline, deep-space backdrop and CRT/retro shaders |
+| `Sources/GalaxianApp/Renderer.swift`, `Shaders.swift` | Metal pipeline (picture and strip), deep-space backdrop and retro shaders |
 | `Sources/GalaxianApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | 8-bit & HD procedural sprite art, glyphs, app icon |
-| `Sources/GalaxianApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Screens, side panels, HUD, particles, sector palettes |
+| `Sources/GalaxianApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Title page, F5-F7 pages, score line, HUD, particles, sector palettes |
+| `Sources/GalaxianApp/BBCFrame.swift`, `BBCTitle.swift` | The 4:3 picture and function-key strip; the BBC Micro block title |
 | `Sources/GalaxianApp/Audio.swift` | Synthesiser, warm music and space SFX |
 | `Sources/GalaxianApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
 
@@ -117,4 +162,6 @@ Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/
 
 v1.0 of this repository was the initial edition. v1.1 explored a deep-sea variant. v1.2 restores the classic deep-space Galaxian
 theme with an authentic 8-bit sprite set for **BBC Micro** and **Arcade CRT**, **Modern HD** space visuals, a matching space
-App Icon, lower-pitched warmer music and space SFX, and safe post-death regeneration.
+App Icon, lower-pitched warmer music and space SFX, and safe post-death regeneration. v1.3 puts the game in the BBC frame: a
+fixed 4:3 picture over a strip of red function keys, two pictures (Hi-Res and BBC Micro; the Arcade CRT mode has gone), a
+choice of keys, mouse or joystick on F8, and a new title page with a period BBC Micro title.

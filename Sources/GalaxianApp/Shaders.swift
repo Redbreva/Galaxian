@@ -133,16 +133,9 @@ fragment float4 terrainFragment(FSOut in [[stage_in]],
         }
     }
 
-    // Side panels outside the arena with a crisp illuminated border rail
+    // Outside the play field the BBC screen is plain black.
     float outside = max(max(-w.x, w.x - arena.x), max(-w.y, w.y - arena.y));
-    if (outside > 0.0) {
-        float3 panel = u.cave.rgb * (0.85 + 0.15 * fbm(w * 0.02));
-        float2 g = fract(w / 36.0);
-        panel += u.edge.rgb * 0.045 * (step(g.x, 0.03) + step(g.y, 0.03));
-        col = mix(col * 0.25, panel, smoothstep(0.0, 5.0, outside));
-    }
-    float rail = exp(-abs(outside) / 1.1) * 0.78 + (mode == 0 ? exp(-abs(outside) / 6.0) * 0.04 : 0.0);
-    col += u.edge.rgb * rail;
+    if (outside > 0.0) { col = float3(0.0); }
     return float4(col, 1.0);
 }
 

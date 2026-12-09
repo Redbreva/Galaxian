@@ -187,7 +187,6 @@ enum Art {
         add("bbc_explosion1", 128, 128, bbcDesign) { drawBBCExplosion($0, frame: 1) }
         add("bbc_explosion2", 128, 128, bbcDesign) { drawBBCExplosion($0, frame: 2) }
         add("bbc_shield", 128, 128, bbcDesign) { drawBBCShield($0) }
-        add("bbc_logo", 1200, 260, CGSize(width: 600, height: 130), drawBBCLogo)
     }
 
     // MARK: Base FX
@@ -618,34 +617,6 @@ enum Art {
             "....CCCCCCCC....",
         ]
         drawPixelGrid(ctx, rows: grid, palette: palBBC)
-    }
-
-    static func drawBBCLogo(_ ctx: CGContext) {
-        let font = CTFontCreateWithName("Courier-Bold" as CFString, 104, nil)
-        let text = "GALAXIAN"
-        let attr = NSAttributedString(string: text, attributes: [
-            NSAttributedString.Key(kCTFontAttributeName as String): font,
-            NSAttributedString.Key(kCTKernAttributeName as String): 8
-        ])
-        let ctLine = CTLineCreateWithAttributedString(attr)
-        let w = CTLineGetTypographicBounds(ctLine, nil, nil, nil)
-        let origin = CGPoint(x: (600 - CGFloat(w)) / 2 + 4, y: 26)
-
-        ctx.saveGState()
-        ctx.setShouldAntialias(false)
-        ctx.textMatrix = .identity
-        ctx.setLineJoin(.miter)
-        ctx.setTextDrawingMode(.stroke)
-        ctx.setLineWidth(10)
-        ctx.setStrokeColor(rgb(0.95, 0.14, 0.18))
-        ctx.textPosition = origin
-        CTLineDraw(ctLine, ctx)
-
-        ctx.setTextDrawingMode(.fill)
-        ctx.setFillColor(rgb(1.0, 0.90, 0.12))
-        ctx.textPosition = origin
-        CTLineDraw(ctLine, ctx)
-        ctx.restoreGState()
     }
 
     // MARK: - PS5-Ready Modern HD Space Sprites
