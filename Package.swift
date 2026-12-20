@@ -16,6 +16,9 @@ let package = Package(
             targets: ["GalaxianApp"]
         )
     ],
+    dependencies: [
+        .package(url: "https://github.com/Redbreva/BBCGameKit.git", from: "1.0.1")
+    ],
     targets: [
         .target(
             name: "GalaxianCore",
@@ -23,7 +26,11 @@ let package = Package(
         ),
         .executableTarget(
             name: "GalaxianApp",
-            dependencies: ["GalaxianCore"],
+            dependencies: [
+                "GalaxianCore",
+                .product(name: "BBCController", package: "BBCGameKit"),
+                .product(name: "BBCFrame", package: "BBCGameKit")
+            ],
             path: "Sources/GalaxianApp",
             linkerSettings: [
                 .linkedFramework("AppKit"),
