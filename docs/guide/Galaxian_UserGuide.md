@@ -1,13 +1,19 @@
 ---
 title: Galaxian
-subtitle: A deep-space arcade formation shooter for macOS, version 1.3
-cover: ../00_title.png
-cover_alt: Galaxian title page in Hi-Res
+subtitle: macOS Native Edition — Version 1.3
+cover: ../03_squadron.png
+cover_alt: Galaxian Flagship squadron diving in Hi-Res
 palette: 0F2052 1E4FA8 E8F0FE
 ---
-A classic arcade and BBC Micro space shooter for macOS, in the spirit of the 8-bit home-micro and coin-op shooters of the early 1980s, built in Swift with AppKit, Metal, AVFoundation, GameController and CoreHaptics — zero external dependencies.
+Pilot the **Galaxip** starfighter across deep space against a swaying alien swarm of 38 spacecraft that peel away individually — and in escorted Flagship squadrons — to dive straight at you.
 
-You pilot the Galaxip starfighter across deep space while an alien swarm of 38 spacecraft sways overhead, peeling away one by one, and in escorted Flagship squadrons, to dive at you. Every wave you clear advances through new sectors of the galaxy. The game is played in a fixed 4:3 picture over a strip of twelve red BBC Micro function keys, in sharp **Hi-Res** or as a **BBC Micro** picture with authentic 8-bit pixel sprites.
+Play in sharp **2027 Hi-Res** with cosmic nebulas, planetary horizons, and dynamic HDR lighting, or switch live (**F12**) to the authentic **BBC Micro** 8-bit pixel picture. Supports keyboard, mouse, and DualSense / Xbox game controllers.
+
+# Background
+
+In the tradition of Namco's 1979 arcade coin-op and classic early-1980s BBC Micro formation shooters, **Galaxian** pairs crisp one-shot discipline with tense diving formations. Timing your shots to destroy a Flagship's red escorts before taking out the flagship itself yields huge bonus points and briefly stuns the swarm.
+
+This native macOS edition wraps fast, responsive deep-space combat inside the collection's standard BBC function-key frame, with four galactic sectors, warmer stereo audio, safe post-death respawns, and instant live mode switching.
 
 # Gallery
 
@@ -16,119 +22,68 @@ You pilot the Galaxip starfighter across deep space while an alien swarm of 38 s
 | ![A Flagship squadron dives (Hi-Res)](../03_squadron.png) | ![The same moment on the BBC Micro](../11_micro.png) |
 | ![Wave 1 — Orion Sector (Hi-Res)](../02_dive1.png) | ![Scoring page (F7)](../05_scoring.png) |
 
-# The screen
+# How to Play
 
-The game fills a fixed 4:3 picture (1024 × 768) with a strip of twelve red BBC function keys under it. The window is 1024 × 832 and keeps its shape when you resize it or go full screen, with black bars round it.
+- **Goal:** Clear all **38 aliens** in each wave to advance across four deep-space sectors: *Orion Sector*, *Vega Nebula*, *Cygnus Drift*, and *Andromeda Rift*.
+- **One Shot at a Time:** Only a single laser bolt can be in flight at once — make every shot count.
+- **Escorted Flagships:** Shoot a Flagship's Red Escorts first and the Flagship is worth **250, 400, or 1,000 points**. Destroying a Flagship briefly stuns the swarm, halting enemy fire.
+- **Safe Respawn & Extra Lives:** Earn an extra Galaxip at **8,000 points**. After losing a ship, incoming shots clear, low divers peel back into formation, and a short shield protects you as you re-enter.
 
-- **The score line** runs along the top of the picture: **SCORE**, **HIGH** and **WAVE**.
-- **Spare Galaxips** sit along the bottom left; in Hi-Res the sector's name is on the bottom right.
-- **The function-key strip** shows what each key does now. Press the key on the keyboard or click it on the strip. A key that can't be used is dimmed; a key that is on (the page you are looking at, PLAYING, PAUSE, HI-RES) is blue.
-- **The mouse pointer** always stays visible, and a click never starts a game.
+## Aliens & Scoring
 
-# The title page
-
-The title page shows the swarm, the GALAXIAN logo, **PRESS SPACE OR F1 TO PLAY** and the top three scores. Press **Space**, **Return** or **F1** to play. **F5** shows the whole high-score table, **F6** the controls and **F7** what each alien is worth; press the key again or **Esc** to close the page.
-
-In the BBC Micro picture the title is a period one: a blocky yellow-and-red GALAXIAN built from 8 × 8 character cells in MODE 2 colours, with the page's text in the BBC font.
-
-# Pausing
-
-**F2**, **Esc** or **P** pauses the game and shows a plain **PAUSED** screen. **F2**, **Esc** or **F1** (RESUME) carries on; **F11** goes back to the title page. You can change the control with **F8** while paused.
-
-# Features
-- **An alien swarm of 38 spacecraft**:
-
-| Alien | In formation / diving | Notes |
+| Alien | Formation / Diving | Notes |
 |---|---|---|
 | **Blue Drones** | 25 / 50 | Winged frontline swarm drones |
 | **Purple Raiders** | 35 / 75 | Antenna-crested mid-row raiders |
-| **Red Escorts** | 50 / 110 | Winged escorts that dive alongside the Flagships |
-| **Flagships** | 70 / 180 | Golden command cruisers that dive with up to two Red Escorts |
-- Shoot a Flagship's Red Escorts first and she is worth 250, 400 or 1,000 points. Destroying a Flagship briefly stuns the swarm, pausing enemy fire.
-- **Waves & Sectors**: clearing all 38 aliens advances to the next wave across four deep-space sectors — **Orion Sector**, **Vega Nebula**, **Cygnus Drift** and **Andromeda Rift**. An extra Galaxip is awarded at 8,000 points.
-- **Safe Respawn**: losing a life clears active enemy projectiles, waits for any low diving aliens to clear or peel back into formation, and grants a temporary respawn shield so you are never regenerated directly under an unavoidable hit.
-- **Renderer** (Metal, everything drawn in code):
-  - Deep-space cosmic nebula, distant planetary horizon and multi-layer scrolling starfield in **Hi-Res**.
-  - Thruster exhaust, laser bolts, alien glows and metallic debris bursts all light the scene.
-  - HDR bloom with ACES tone mapping.
-  - Two pictures (F12): **Hi-Res**, and **BBC Micro** (authentic crisp 8-bit pixel sprites over jet-black space, the BBC font and a blocky MODE 2 title).
-- **Art**: authentic 16×16 8-bit space sprites for **BBC Micro**, alongside multi-layered Hi-Res space artwork, each with a two-frame animation cycle and directional banking during dives.
-- **Sound**: a real-time synthesiser (warm filtered triangle, sine, square waves and LFSR noise) with reverb. It plays lower-pitched, warmer title and game-over themes, low diving swoop hums, crisp laser fire and space explosions.
-- **High scores**: top 8 with initials, on the title page (top three) and the F5 page, saved to `~/Library/Application Support/Galaxian/highscores.json`.
+| **Red Escorts** | 50 / 110 | Winged escorts diving alongside the Flagships |
+| **Flagships** | 70 / 180 | Golden command cruisers (up to 1,000 pts with escorts cleared) |
 
-# Controls
+# The Screen & Function Keys
 
-The game starts with the keyboard only. **F8** (on the title page or when paused) chooses **KEYS**, **MOUSE** or **JOYSTICK**; the choice is remembered between runs, and the mouse and the controller only play when chosen. The keyboard always works.
+The game fills a fixed **4:3 picture (1024 × 768)** above a strip of twelve red BBC function keys, inside an aspect-locked window that letterboxes cleanly in full screen.
 
-| Action | Keyboard | Mouse / trackpad (F8 MOUSE) | DualSense (F8 JOYSTICK) | Xbox (F8 JOYSTICK) |
-|---|---|---|---|---|
-| Move | ← / → or A / D (Shift for fine moves) | The Galaxip follows the pointer | Left stick or D-pad | Left stick or D-pad |
-| Fire (hold to repeat) | Space, Z, J, ↑ or Return | Click (or Force Click) | ✕, □, R2, R1 or L2 | A, X, RT, RB or LT |
-| Pause | F2, Esc or P |  | Options | Menu |
+- **Top bar:** your **SCORE** (left), the **HIGH** score (centre), and the current **WAVE** (right).
+- **Bottom bar:** spare Galaxips (left) and the current sector name in Hi-Res (right).
+- **Function-key strip:** press a function key or click it directly. Blue keys are active; dimmed keys are unavailable right now. The arrow cursor always stays visible, and clicking never starts a game.
 
-One laser bolt can be in flight at a time. Space, Return or F1 start a game; a click never does.
+## Function Keys
 
-# Function keys
-
-| Key | What | Key | What |
-|---|---|---|---|
-| F1 | Play (Resume when paused) | F7 | Scoring page (title page) |
-| F2 | Pause | F8 | Control: KEYS / MOUSE / JOYSTICK (title page or paused) |
-| F3 | Sound on/off | F9 | Not used |
-| F4 | Music on/off | F10 | Full screen (also ⌃⌘F) |
-| F5 | High scores page (title page) | F11 | Back to the title page |
-| F6 | Controls page (title page) | F12 | Hi-Res on/off (off is the BBC Micro picture) |
-
-Keys that can't be used are dimmed; a key that is on is blue.
-
-# Installing a release
-1. Download `Galaxian-v1.3-macOS-arm64.dmg` (or the `.zip`) from the [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
-2. Open the disk image and drag **Galaxian** into **Applications**.
-3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to **System Settings → Privacy & Security** and click **Open Anyway**. Or run `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
-
-# Building and running
-
-Everything builds outside iCloud Drive, in `~/Developer/Builds/Galaxian` (`GALAXIAN_BUILD_DIR` to change it).
-
-Needs macOS 14 or later and Xcode (Swift 5.10+).
-
-```
-./bundle_app.sh
-open ~/Developer/Builds/Galaxian/Galaxian.app
-```
-
-Run the unit tests (swarm make-up, formation vs diving scores, Flagship squadron bonuses and stunned swarm, single-shot rule, dives returning to formation, extra Galaxip, hits on the Galaxip and safe post-death respawn, clearing a wave, high scores):
-
-```
-./run_tests.sh
-```
-
-Render the screenshot set without opening a window:
-
-```
-~/Developer/Builds/Galaxian/.build/release/GalaxianApp --snapshot ~/Developer/Builds/Galaxian/snapshots
-```
-
-Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/`):
-
-```
-./package_release.sh 1.3
-```
-
-\pagebreak
-
-# Layout
-
-| Path | What |
+| Key | What It Does |
 |---|---|
-| `Sources/GalaxianCore/GameEngine.swift` | Alien swarm, sway, dives and squadrons, shots, respawn safety, scoring, waves |
-| `Sources/GalaxianApp/Renderer.swift`, `Shaders.swift` | Metal pipeline (picture and strip), deep-space backdrop and retro shaders |
-| `Sources/GalaxianApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | 8-bit & HD procedural sprite art, glyphs, app icon |
-| `Sources/GalaxianApp/GameScene.swift`, `Effects.swift`, `Batch.swift` | Title page, F5-F7 pages, score line, HUD, particles, sector palettes |
-| `Sources/GalaxianApp/BBCFrame.swift`, `BBCTitle.swift` | The 4:3 picture and function-key strip; the BBC Micro block title |
-| `Sources/GalaxianApp/Audio.swift` | Synthesiser, warm music and space SFX |
-| `Sources/GalaxianApp/Input.swift`, `main.swift` | Keyboard, mouse, trackpad, controllers, window |
+| F1 | **PLAY** from the title screen; **RESUME** when paused |
+| F2 | **PAUSE** and resume gameplay |
+| F3 | **SOUND** effects on / off (also **M**) |
+| F4 | **MUSIC** on / off |
+| F5 | **HI-SCORES:** view the top 8 scores (title screen) |
+| F6 | **CONTROLS:** view keyboard, mouse, and controller bindings (title screen) |
+| F7 | **SCORING:** view alien values and rules (title screen) |
+| F8 | **CONTROL:** switch between **KEYS**, **MOUSE**, and **JOYSTICK** (title screen or paused) |
+| F9 | Not used |
+| F10 | **FULLSCRN:** toggle full screen (also **⌃⌘F**) |
+| F11 | **END GAME / TITLE:** end the current run and return to the title screen |
+| F12 | **HI-RES:** switch live between **2027 Hi-Res** and **BBC Micro** modes (also **G**) |
 
-# History
+# Controls & Game Controllers
 
-v1.0 of this repository was the initial edition. v1.1 explored a deep-sea variant. v1.2 restores the classic deep-space Galaxian theme with an authentic 8-bit sprite set for **BBC Micro** and **Arcade CRT**, **Modern HD** space visuals, a matching space App Icon, lower-pitched warmer music and space SFX, and safe post-death regeneration. v1.3 puts the game in the BBC frame: a fixed 4:3 picture over a strip of red function keys, two pictures (Hi-Res and BBC Micro; the Arcade CRT mode has gone), a choice of keys, mouse or joystick on F8, and a new title page with a period BBC Micro title.
+The keyboard always works. When on the title screen or paused, press **F8** to choose **KEYS**, **MOUSE**, or **JOYSTICK** (DualSense / Xbox). Your choice is remembered between runs. If a controller disconnects or runs flat mid-game, **Galaxian pauses automatically** — reconnect to resume on controller, or keep playing on keyboard. A non-blocking low-battery banner appears when charge drops to **20% or below**. You can also pause or end a game from the **Game** menu in the macOS menu bar.
+
+| Action | Keyboard | Mouse / Trackpad (F8 MOUSE) | DualSense / Xbox (F8 JOYSTICK) |
+|---|---|---|---|
+| Start | Space, Return, or F1 | — | ✕ / A |
+| Move | ← / → or A / D (Shift for fine moves) | Galaxip follows the pointer | Left stick or D-pad |
+| Fire (hold to repeat) | Space, Z, J, ↑, or Return | Click (or Force Click) | ✕, □, R2, R1, or L2 / A, X, RT, RB, or LT |
+| Pause / Resume | F2, Esc, or P | — | Options / Menu |
+| Sound / Music | F3 or M · F4 | — | — |
+| Display / Full Screen | F12 or G · F10 or ⌃⌘F | — | — |
+| End Game | F11 | — | — |
+
+# Display, Audio & Saves
+
+- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (cosmic nebula, planetary horizon, multi-layer starfield, HDR bloom, dynamic debris glow) and **BBC Micro** (authentic 16×16 8-bit sprites over jet-black space with the BBC font and MODE 2 block title).
+- **Audio:** Real-time stereo synthesis with warm filtered triangle, sine, and LFSR-noise voices through hall reverb, featuring lower-pitched title and game-over themes and swooping dive hums.
+- **High Scores:** Top 8 scores with initials are saved automatically to `~/Library/Application Support/Galaxian/highscores.json`.
+
+# Credits
+
+- **Original inspiration:** Classic 1979 arcade and early-1980s BBC Micro formation shooters.
+- **macOS Edition:** Native Swift, AppKit, Metal, AVFoundation, GameController, and CoreHaptics build with zero external runtime dependencies.
