@@ -1,6 +1,6 @@
 ---
 title: Galaxian
-subtitle: macOS Native Edition — Version 1.4
+subtitle: macOS Native Edition — Version 1.5
 cover: ../03_squadron.png
 cover_alt: Galaxian Flagship squadron diving in Hi-Res
 palette: 0F2052 1E4FA8 E8F0FE
@@ -79,7 +79,7 @@ The keyboard always works. When on the title screen or paused, press **F8** to c
 
 # Display, Audio & Saves
 
-- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (cosmic nebula, planetary horizon, multi-layer starfield, HDR bloom, dynamic debris glow) and **BBC Micro** (authentic 16×16 8-bit sprites over jet-black space with the BBC font and MODE 2 block title).
+- **Display Modes:** Press **F12** (or **⌘G**) at any time to switch between **Hi-Res** (cosmic nebula, planetary horizon, multi-layer starfield, HDR bloom, dynamic debris glow) and **BBC Micro** (authentic 16×16 8-bit sprites over jet-black space with the BBC font and MODE 2 block title). The first time you play, the game starts in the BBC Micro picture; after that it starts in whichever you used last.
 - **Audio:** Real-time stereo synthesis with warm filtered triangle, sine, and LFSR-noise voices through hall reverb, featuring lower-pitched title and game-over themes and swooping dive hums.
 - **High Scores:** Top 8 scores with initials are saved automatically to `~/Library/Application Support/Galaxian/highscores.json`.
 
