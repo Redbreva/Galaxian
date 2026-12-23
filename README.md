@@ -1,4 +1,4 @@
-# Galaxian — v1.3
+# Galaxian — v1.4
 
 Inspired by the arcade classic and BBC Model B *Galaxians*, restored as a deep-space formation shooter for macOS in the spirit of the 8-bit home-micro and coin-op shooters of the early 1980s and built to modern standards: Retina Metal rendering with HDR bloom, a deep-space cosmic nebula and planetary horizon, particle effects, haptics and full controller support.
 
@@ -21,19 +21,26 @@ The game is played in a fixed 4:3 picture over a strip of twelve red BBC Micro f
 
 | Release | What | Files |
 |---|---|---|
-| **v1.3** | Current version (this code): the BBC frame and function-key strip | `Galaxian-v1.3-macOS-arm64.dmg`, `Galaxian-v1.3-macOS-arm64.zip` |
+| **v1.4** | Controller pause and low-battery warning (this code) | `Galaxian-v1.4-macOS-arm64.dmg`, `Galaxian-v1.4-macOS-arm64.zip` |
+| **v1.3** | The BBC frame and function-key strip | `Galaxian-v1.3-macOS-arm64.dmg`, `Galaxian-v1.3-macOS-arm64.zip` |
 | **v1.2** | Deep-space restoration | `Galaxian-v1.2-macOS-arm64.dmg`, `Galaxian-v1.2-macOS-arm64.zip` |
 | **v1.1** | Deep-sea edition | `Galaxian-v1.1-macOS-arm64.dmg`, `Galaxian-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Galaxian-v1.0-macOS-arm64.dmg`, `Galaxian-v1.0-macOS-arm64.zip` |
 
-1. Download `Galaxian-v1.3-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Galaxian-v1.4-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Galaxian** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
 
-## What's New in v1.3
+## What's New in v1.4
+
+- **Losing the controller pauses the game**, and the pause screen says when it has reconnected. `Space` or `F1` carries on with the keyboard.
+- **Low-battery warning** for the controller.
+- **A clearer pause screen**, showing which controls are chosen and that `F11` ends the game.
+
+## What Was New in v1.3
 
 - **The BBC frame**: a fixed 4:3 picture (1024 × 768) over a strip of twelve red BBC function keys. The window is
   1024 × 832 and keeps its shape when resized, with black bars round it. The side panels, the grid and the in-game
@@ -143,7 +150,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/`):
 
 ```zsh
-./package_release.sh 1.3
+./package_release.sh 1.4
 ```
 
 ## Project Structure
