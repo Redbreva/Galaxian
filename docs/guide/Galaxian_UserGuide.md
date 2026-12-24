@@ -1,6 +1,6 @@
 ---
 title: Galaxian
-subtitle: macOS Native Edition — Version 1.5
+subtitle: macOS Native Edition — Version 1.6
 cover: ../03_squadron.png
 cover_alt: Galaxian Flagship squadron diving in Hi-Res
 palette: 0F2052 1E4FA8 E8F0FE
