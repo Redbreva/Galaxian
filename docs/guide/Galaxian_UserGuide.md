@@ -1,6 +1,6 @@
 ---
 title: Galaxian
-subtitle: macOS Native Edition — Version 1.6
+subtitle: macOS Native Edition — Version 1.7
 cover: ../03_squadron.png
 cover_alt: Galaxian Flagship squadron diving in Hi-Res
 palette: 0F2052 1E4FA8 E8F0FE
@@ -44,7 +44,7 @@ The game fills a fixed **4:3 picture (1024 × 768)** above a strip of twelve red
 
 - **Top bar:** your **SCORE** (left), the **HIGH** score (centre), and the current **WAVE** (right).
 - **Bottom bar:** spare Galaxips (left) and the current sector name in Hi-Res (right).
-- **Function-key strip:** press a function key or click it directly. Blue keys are active; dimmed keys are unavailable right now. The arrow cursor always stays visible, and clicking never starts a game.
+- **Function-key strip:** press a function key or click it directly. Blue keys are active; dimmed keys are unavailable right now. The arrow cursor always stays visible. Clicking the picture starts a game only when **MOUSE** is chosen with F8.
 
 ## Function Keys
 
@@ -69,7 +69,7 @@ The keyboard always works. When on the title screen or paused, press **F8** to c
 
 | Action | Keyboard | Mouse / Trackpad (F8 MOUSE) | DualSense / Xbox (F8 JOYSTICK) |
 |---|---|---|---|
-| Start | Space, Return, or F1 | — | ✕ / A |
+| Start | Space, Return, or F1 | Click the picture | ✕ / A |
 | Move | ← / → or A / D (Shift for fine moves) | Galaxip follows the pointer | Left stick or D-pad |
 | Fire (hold to repeat) | Space, Z, J, ↑, or Return | Click (or Force Click) | ✕, □, R2, R1, or L2 / A, X, RT, RB, or LT |
 | Pause / Resume | F2, Esc, or P | — | Options / Menu |

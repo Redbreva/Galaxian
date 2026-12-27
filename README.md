@@ -1,4 +1,4 @@
-# Galaxian — v1.6
+# Galaxian — v1.7
 
 Inspired by the arcade classic and BBC Model B *Galaxians*, restored as a deep-space formation shooter for macOS in the spirit of the 8-bit home-micro and coin-op shooters of the early 1980s and built to modern standards: Retina Metal rendering with HDR bloom, a deep-space cosmic nebula and planetary horizon, particle effects, haptics and full controller support.
 
@@ -21,7 +21,8 @@ The game is played in a fixed 4:3 picture over a strip of twelve red BBC Micro f
 
 | Release | What | Files |
 |---|---|---|
-| **v1.6** | A clean start (this code) | `Galaxian-v1.6-macOS-arm64.dmg`, `Galaxian-v1.6-macOS-arm64.zip` |
+| **v1.7** | Click to start with the mouse (this code) | `Galaxian-v1.7-macOS-arm64.dmg`, `Galaxian-v1.7-macOS-arm64.zip` |
+| **v1.6** | A clean start | `Galaxian-v1.6-macOS-arm64.dmg`, `Galaxian-v1.6-macOS-arm64.zip` |
 | **v1.5** | Remembered display | `Galaxian-v1.5-macOS-arm64.dmg`, `Galaxian-v1.5-macOS-arm64.zip` |
 | **v1.4** | Controller pause and low-battery warning | `Galaxian-v1.4-macOS-arm64.dmg`, `Galaxian-v1.4-macOS-arm64.zip` |
 | **v1.3** | The BBC frame and function-key strip | `Galaxian-v1.3-macOS-arm64.dmg`, `Galaxian-v1.3-macOS-arm64.zip` |
@@ -29,14 +30,18 @@ The game is played in a fixed 4:3 picture over a strip of twelve red BBC Micro f
 | **v1.1** | Deep-sea edition | `Galaxian-v1.1-macOS-arm64.dmg`, `Galaxian-v1.1-macOS-arm64.zip` |
 | **v1.0** | First release | `Galaxian-v1.0-macOS-arm64.dmg`, `Galaxian-v1.0-macOS-arm64.zip` |
 
-1. Download `Galaxian-v1.6-macOS-arm64.dmg` (or the `.zip`) from the
+1. Download `Galaxian-v1.7-macOS-arm64.dmg` (or the `.zip`) from the
    [Releases](https://github.com/Redbreva/Galaxian/releases) page. It needs a Mac with Apple silicon and macOS 14 or later.
 2. Open the disk image and drag **Galaxian** into **Applications**.
 3. The app is ad-hoc signed, not notarised, so macOS blocks it the first time. Try to open it once, then go to
    **System Settings → Privacy & Security** and click **Open Anyway**. Or run
    `xattr -dr com.apple.quarantine /Applications/Galaxian.app` in Terminal.
 
-## What's New in v1.6
+## What's New in v1.7
+
+- **Click to start**: with MOUSE chosen on `F8`, a click on the picture now starts the game, and closes the High scores, Controls and Scoring pages. The title page says so. With KEYS or JOYSTICK, a click still does nothing.
+
+## What Was New in v1.6
 
 - **A clean start**: the key or button that starts a game is no longer also taken as your first move or shot in it.
 
@@ -114,7 +119,7 @@ The game starts with the keyboard only. **F8** (on the title page or when paused
 | Fire (hold to repeat) | `Space`, `Z`, `J`, `↑` or `Return` | Click (or Force Click) | `✕`, `□`, `R2`, `R1` or `L2` | `A`, `X`, `RT`, `RB` or `LT` |
 | Pause | `F2`, `Esc` or `P` | | Options | Menu |
 
-One laser bolt can be in flight at a time. Space, Return or F1 start a game; a click never does.
+One laser bolt can be in flight at a time. Space, Return or F1 start a game. With MOUSE chosen, so does a click on the picture; with KEYS or JOYSTICK, a click never does.
 
 The function keys (press them, or click them on the strip):
 
@@ -162,7 +167,7 @@ Render the screenshot set without opening a window:
 Make release packages (DMG, zip, checksums in `~/Developer/Builds/Galaxian/dist/`):
 
 ```zsh
-./package_release.sh 1.6
+./package_release.sh 1.7
 ```
 
 ### In a browser
