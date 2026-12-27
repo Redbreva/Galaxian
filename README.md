@@ -174,7 +174,7 @@ Mac downloads, and the Mac app doesn't need it.
 
 | Path | What |
 |---|---|
-| `Web/` | The browser version: its page, build script and tests |
+| `Web/` | The browser version: its own shaders and settings; the rest is shared, in BBCGameKit |
 | `Sources/GalaxianCore/GameEngine.swift` | Alien swarm, sway, dives and squadrons, shots, respawn safety, scoring, waves |
 | `Sources/GalaxianApp/Renderer.swift`, `Shaders.swift` | Metal pipeline (picture and strip), deep-space backdrop and retro shaders |
 | `Sources/GalaxianApp/Art.swift`, `Atlas.swift`, `IconRenderer.swift` | 8-bit & HD procedural sprite art, glyphs, app icon |
