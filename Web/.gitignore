@@ -1,0 +1,5 @@
+.DS_Store
+.build/
+Sources/Generated/
+Exporter/Sources/Exporter/Atlas.swift
+Exporter/Sources/Exporter/Art.swift
